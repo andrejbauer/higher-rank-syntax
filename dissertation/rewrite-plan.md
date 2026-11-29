@@ -1,0 +1,844 @@
+# Rewrite plan: the restricted framework and its theories
+
+Written 2026-11-27. This file replaces `chapters-3-4-plan.md`, which describes an abandoned design
+(theories as pairs (Ξ, 𝒜), generated judgement forms, standard and Henkin models, positivity as a
+property of signatures).
+
+**Status of the mathematics.** The definitions and statements below are the ones agreed in
+discussion. None of the new proofs has been written out. Every statement carries one of three
+marks, and §7 collects the obligations.
+
+- **[adapts]**: the proof in the current text carries over with the changes named.
+- **[sketch]**: there is a proof idea, checked at the level of an outline, and no written proof.
+- **[cited]**: a result of Uemura's thesis, used as stated there.
+
+References to Uemura are to the thesis, *Abstract and concrete type theories* (2021).
+
+---
+
+## 1. The design in one page
+
+The framework keeps Uemura's three levels: the slots of a signature, the metavariables of an
+environment, and the variables of a context. It differs from his framework in one respect.
+
+> The type of a variable may be any *variable type* `[Δ]K`, where `Δ` is a context and `K` a sort
+> in `type`. In his framework `Δ` is empty.
+
+The rest follows his design.
+
+- There are two universes, `type` ⊆ `Type`. A sort slot is declared in one of them. The sorts in
+  `type` are the representable ones: only variables of such sorts, and of variable types built from
+  them, can be bound.
+- There are no sort variables: a hypothesis never concludes with a universe.
+- There are no equations between sorts, only between elements of a sort.
+
+Consequences, which are the content of Chapters 3 and 4:
+
+1. Every signature is a theory. There is no positive or non-positive distinction to draw inside
+   the framework.
+2. Every theory Σ has a syntactic category with representable maps (CwR) `Cl(Σ)`, so Uemura's
+   notions of model and morphism of models apply, and the syntax of Σ is the initial model.
+3. The semantic counterpart of the one change is a closure property: the representable maps of
+   `Cl(Σ)` are closed under pushforward along representable maps. Uemura does not require this of a
+   CwR (his Rem. 3.2.11), and a SOGAT presents a CwR without it.
+4. Nothing semantically new arises: every theory is equivalent to a SOGAT, and for a SOGAT our
+   semantics is a conservative extension of his, by richer contexts.
+
+Models of the framework itself are not a notion of model of a theory. They appear once, as the
+technical tool of Chapter 3 that replaces the partial interpretation of raw syntax which Uemura
+carries out by hand (his §4.8.2).
+
+---
+
+## 2. Decisions
+
+### 2.1 In force
+
+| Decision | Source |
+|---|---|
+| Good semantics means Uemura's: models of a CwR, his morphisms, initial syntax | 2026-11-26 |
+| Second universe `type` ⊆ `Type`; representability is determined by the universes | 2026-11-26 |
+| The framework is restricted so that all its theories are good | 2026-11-26 |
+| The rules carry no external index; contexts and environments are derived forms | 2026-11-27 |
+| The contexts of a theory are all telescopes of variable types (one framework, no tower) | 2026-11-27 |
+| No models of the framework as a notion of model; no conjectures | 2026-11-26 |
+| The Lean development is out of scope | 2026-11-26 |
+| The framework keeps the name `ToS^ω` (was D1) | 2026-11-27 |
+| Π-TyEq carries the premises that both telescopes are environments (was D2) | 2026-11-27 |
+| After every step the rest of the text is checked and made consistent with the change | 2026-11-27 |
+| In a model, variable and metavariable types are separate sorts of types, not predicates (was D4) | 2026-11-27 |
+| Variables do not stand for equations: no equational entries in variable contexts, "for now" | 2026-11-28 |
+| No proposition symbols: equations only; a (representable) proposition is presented as a sort in `Type` (`type`) with the equation `p = q` (was D7; proposed 2026-11-29, the user answered "Cool.") | 2026-11-29 |
+
+### 2.2 Open, to be settled at the step where each matters
+
+| # | Decision | Needed at | Default if nothing is said |
+|---|---|---|---|
+| D3 | Generation (§4.5, P3): the full statement now, or only its head form now and the full statement when Chapter 4 needs it | step D | asked on 2026-11-29; recommended: head form now |
+| D5 | Name for a CwR whose representable maps are closed under pushforward | step F1 | "Π-closed" |
+| D6 | Name of the class of theories | step F2 | "theory of order n" |
+| D8 | Infinite signatures, needed only for the countable form of Theorem 3 | step F6 | chains of finite signatures |
+| D9 | Adequacy against SOGATs as a theorem (§6.5) | step F5 | a remark, unless the proof is short |
+| D10 | A no-go theorem, or the section "limits of the framework" (§6.7) | step F7 | the section |
+
+---
+
+## 3. Order of work
+
+Each step is one request or a few. Before a step starts, the decisions listed for it are asked.
+Every edit is compiled in a scratch copy first.
+
+**Step A. Cut. Done on 2026-11-27.** On the user's instruction ("cut everything now, including
+chapters 3 and 4") the following was removed; all of it is in git at commit `6697c98`, whose line
+numbers are used below.
+
+- `chapters/well-formed-syntax.tex`: §2.4.2 "Rules" and §2.4.3 "Admissible rules", lines
+  997–1124. Definition 2.71 is `def:tos`, at line 1035; the cut starts 38 lines earlier because
+  the prose and the figure of §2.4.2 stand before the definition in the source. §2.4.1 "Raw
+  syntax" (lines 801–995) stays.
+- `chapters/initiality.tex`: everything after the heading, the label and the block of local
+  macros (lines 16–740).
+- `chapters/theories.tex`: everything after the heading, the label and the block of local macros
+  (lines 19–540).
+
+The dissertation builds; the one dangling reference is `fig:tos`, in the introduction of §2.4
+(line 799), which the figure of step C will resolve. To read old text:
+`git show 6697c98:dissertation/chapters/<file>.tex`.
+
+**Step B. Raw syntax. Done on 2026-11-27.** Edits in §2.4.1: the conclusions in
+`def:hypothetical` (two universes, equations at a sort expression, "sort expressions" for the
+former "type expressions"), the sentence on the forms of judgement after it, the action in
+`def:entry-action`, and the equation in `prop:tos-raw`(4) (§4.1 below). Consistency pass, on the
+user's instruction: `def:tnm` in §2.1 now declares the sorts of the theory of natural models in
+`Type` (a generalised algebraic theory has no representable sorts; Uemura §4.6.5, Ex. 4.6.29), and
+"families of types", "element of a type" became "families of sorts", "element of a sort" in the
+introduction of §2.4 and before `def:kinds`. Still to adjust at step C, when the rules exclude
+it: the sentence after `def:hypothetical` saying that hypotheses "may be families and equations
+as well as elements".
+
+**Step C. Rules. Done on 2026-11-27** ("Good! Write step C."). New §2.4.2 at the end of
+`chapters/well-formed-syntax.tex` (lines 998–1083): opening paragraph; roles (assumed against
+bound, Uemura cited); `def:ctx-env` (the two derived forms, five rules read as equivalences);
+`ex:ctx-env` (quantifiers over `i : type` and `o`); the figure `fig:tos`; three paragraphs on the
+rules; `rem:uemura-rules`; `def:tos`. Local macros `\isctx`, `\isenv`. Consistency edits made
+with it: the sentence after `def:hypothetical` lost "families and"; the chapter introduction and
+the introduction of §2.4 say "kinded expressions". Three references wait for step D:
+`prop:inversion`, `fig:tos-admissible` (twice) and `sec:tos-admissible`. The last one is cited in
+`ex:ctx-env` for the claim that `o : type` is not derivable when `o` is declared in `Type`, so
+step D must contain the generation statement P3.
+
+Found in the consistency pass and left for the user to decide: the introduction of Chapter 1
+(`raw-syntax.tex`, lines 4–32).
+
+1. *Π-formation with metavariables that stand for types* (`A : [] type`, `B : [x : A] type`,
+   `Π : [A : type, B : [x : A] type] type`, and `B : [x : ℕ] type` at line 32). Before the
+   redesign these were well-formed entries. Now a hypothesis `A : type` assumes a sort. DONE on
+   2026-11-28 ("make the change in the Pi-formation rule, replacing type with ty"): the rule
+   stays in traditional notation and is recorded with two judgement forms as sorts, `ty` and
+   `tm(A)`: `A : [] ty`, `B : [x : tm(A)] ty`, `Π : [A : ty, B : [x : tm(A)] ty] ty`,
+   `x : [] tm(ℕ)`, `B : [x : tm(ℕ)] ty` (lines 4, 9, 11–12, 15, 32). Arities and ranks are
+   unchanged.
+2. *Rank 3 by abstraction over a Π-like operator* (`eqPreserve`). Corrected reading (2026-11-28;
+   my first report overstated it): the example stays valid as an expression over a signature that
+   contains `F` as a slot; that slot is well formed, and the arity of the context has rank 3. It
+   is the type of a *slot with `F` among its premises* only if `ty : type`, that is, in a theory
+   whose types can be bound as variables. `ty : type` is a choice of the object theory, not
+   excluded: System F makes it; Martin-Löf type theory as usually presented does not (its
+   contexts hold term variables only, and Uemura declares `U` in `Type`). DONE on 2026-11-28
+   ("replace eqPreserve with eliminator for W-types"): lines 18–30 of `raw-syntax.tex` now say
+   that rank 3 and higher arise when the variables bound by a rule bind variables themselves,
+   with the induction step of the eliminator of W-types (the subtrees `f : [y : tm(B(a))] tm(W)`
+   and the induction hypotheses `h` are variables of rank 1, the premise `d` has rank 2, the
+   eliminator rank 3; footnote citing Uemura, Rem. 3.2.12), and the quantifiers of higher-order
+   logic for the higher ranks. The only `\texttt{type}` left in Chapter 1 is in the traditional
+   display of the Π-formation rule, by design.
+
+*Variables and equations* (the user asked on 2026-11-28 why a variable cannot stand for an
+equation). It is a choice, as in Uemura: his built-in equality is a proposition of class `Prop`
+(Def. 4.2.10, `eq(K, a₁, a₂)`), and a hypothesis of a context must be of class `prop` (Def.
+4.3.3), which a theory opts into by declaring a symbol, as cubical type theory does for
+cofibrations (Rem. 4.2.7). Allowing equations in variable contexts would break nothing in the
+syntax; it would make every equaliser projection representable, so a model would need contexts
+restricted by equations, and the same conservativity argument would be needed for them. A theory
+that wants this can declare a representable identity sort with reflection.
+
+Motivation to give in the text (asked again on 2026-11-29; all references checked in the thesis).
+Uemura makes the same choice: an environment may assume any proposition, equations included,
+under a context (Def. 4.3.4), which is our `[Δ](l =_B r)`; a context may only contain hypotheses
+of class `prop` (Def. 4.3.3), and there is a coercion from `prop` to `Prop` but none back. He
+does not discuss the alternative; his principle is in §3.2: a family of judgement forms is a
+representable map "when contexts in the type theory can be extended by those judgment forms",
+and equality judgement forms are built from finite limits. The argument for the choice: opting
+in is possible and opting out would not be. `Eq : [Θ, a : A, b : A] type` with `refl`, reflection
+and uniqueness of proofs makes the diagonal of `A` representable, so `p : Eq(l, r)` is a variable
+that amounts to the hypothesis `l = r`; extensional identity types do this, and cubical type
+theory does it for the equations with an endpoint (§4.6.3). With equations as variables by
+default, every model of every theory would need contexts restricted by equations.
+
+Also: Chapter 1 writes "meta-variable", Chapter 2 "metavariable".
+
+**Step D. Admissible rules.** New §2.4.3: lifting restored unchanged, the lemma on contexts and
+environments, inversion restated and reproved, the admissible rules and the remark on application
+restored with small changes (§4.5). Decision D3.
+
+**Step E. Chapter 3.** Restored from the commit section by section, each with the changes of
+§5.3: the definition of a model, the theory of models, the syntax as a model, minimality, the
+interpretation, the theorem.
+
+**Step F. Chapter 4.** `chapters/theories.tex`: the old §4.1 "Signatures" (lines 26–320 of the
+commit) is restored and adapted in F2 and F3; the old §4.2 "Theories and models" (lines 321–540)
+is not restored. New sections, one per sub-step:
+
+- F1 categories with representable maps, recalled, and the closure property (§6.1);
+- F2 theories, environments, contexts, `Cl(Σ)` (§6.2);
+- F3 the universal property (§6.3);
+- F4 models, initiality, examples (§6.4);
+- F5 second-order theories and conservativity (§6.5);
+- F6 reduction to second order (§6.6);
+- F7 limits of the framework (§6.7).
+
+---
+
+## 4. Chapter 2, §2.4: the framework
+
+### 4.1 Raw syntax (`def:hypothetical`)
+
+The non-equational conclusions and the conclusions over an arity Γ become
+
+    𝔠₀(Γ) := {Type, type} ∪ Expr(Γ, ty),        κ_Type = κ_type = ty,   κ_B = tm,
+    𝔠(Γ)  := 𝔠₀(Γ) ∪ { l =_B r | B ∈ Expr(Γ, ty),  l, r ∈ Expr(Γ, tm) }.
+
+A *sort expression* is an element of `Expr(Γ, ty)`. Equations between sorts no longer exist.
+
+Why there are no equations between sorts. It is the same restriction as the absence of sort
+variables. In a CwR a sort is an object, a map into the object of its hypotheses, and not an
+element of an object of sorts. Equality of objects is not invariant under equivalence (Uemura
+§1.4.1), so an axiom equating two sorts would be a condition on interpretations that isomorphic
+interpretations do not share, and no syntactic CwR would classify them; and a hypothesis equating
+two sorts would need a subobject on which two families are equal, hence an object that classifies
+sorts. Uemura's SOGATs exclude them too (Ex. 4.6.29: "type equalities are allowed in generalized
+algebraic theories but not in SOGATs"). Little is lost: sort expressions are still judgementally
+equal when their arguments are, the types of an object theory are elements of a sort and their
+equality rules are equations between elements, and an isomorphism between two sorts can be
+declared by two element slots and two equations. No theory of the dissertation uses a sort
+equation.
+Telescopes, slot entries, equational entries, the action of substitution (with
+`Type[σ] := Type`) and `prop:tos-raw` are unchanged. The paragraph after the definition, which
+lists two forms of equality judgement, is corrected to one.
+
+### 4.2 Two derived forms
+
+For a set of raw judgements, by recursion on the telescope, in the manner of
+`def:derived-forms`:
+
+**Γ ⊢ Θ ctx** (Θ is a *context* over Γ).
+
+- `Γ ⊢ () ctx` iff `⊢ Γ`.
+- `Γ ⊢ (Θ, A) ctx` iff `Γ ⊢ Θ ctx` and `A = [Δ]K` for a sort expression `K` such that
+  `Γ.Θ ⊢ Δ ctx` and `Γ.Θ.Δ ⊢ K : type`.
+
+**Γ ⊢ Θ env** (Θ is an *environment* over Γ).
+
+- `Γ ⊢ () env` iff `⊢ Γ`.
+- `Γ ⊢ (Θ, [Δ]B) env` iff `Γ ⊢ Θ env`, `Γ.Θ ⊢ Δ ctx` and `Γ.Θ.Δ ⊢ B : Type`.
+- `Γ ⊢ (Θ, [Δ](l =_B r)) env` iff `Γ ⊢ Θ env`, `Γ.Θ ⊢ Δ ctx` and `Γ.Θ.Δ ⊢ l =_B r`.
+
+This form, with `B : Type` against `B : type` and a separate clause for equations, was proposed to
+the user on 2026-11-27 in place of a single clause "`Γ.Θ.Δ ⊢ J` for a sort expression or an
+equation `J`", after they asked what distinguishes the two forms. The only difference between a
+variable context and an environment is the conclusion of an entry: a sort in `type`, against a
+sort in `Type` or an equation. The hypotheses of an entry form a variable context in both, and a
+universe is a conclusion in neither.
+
+An entry of a context is a *variable type*; an entry of an environment is a *metavariable type*.
+Both forms are finite conjunctions of raw judgements with a side condition on the raw shape of the
+entries, so they may stand as premises of rules (`def:rule`).
+
+### 4.3 The rules
+
+The generic rules of a typing (`fig:typing`) are unchanged. The rules of the framework are:
+
+| Rule | Premises | Conclusion |
+|---|---|---|
+| Π-Ty | `Γ ⊢ Θ env`; `Γ.Θ ⊢ C` | `Γ ⊢ [Θ]C` |
+| Π-TyEq | `Γ ⊢ Θ env`; `Γ ⊢ Θ′ env`; `Γ ⊢ Θ ≡ Θ′`; `Γ.Θ ⊢ C ≡ C′` | `Γ ⊢ [Θ]C ≡ [Θ′]C′` |
+| Π-Tm (both ways) | `Γ ⊢ Θ env` | `Γ.Θ ⊢ u : C` iff `Γ ⊢ u : [Θ]C` |
+| Π-TmEq | `Γ ⊢ Θ env`; `Γ.Θ ⊢ u ≡ u′ : C` | `Γ ⊢ u ≡ u′ : [Θ]C` |
+| Type-Ty | `⊢ Γ` | `Γ ⊢ Type` and `Γ ⊢ type` |
+| Incl | `Γ ⊢ B : type` | `Γ ⊢ B : Type` (and the same for ≡) |
+| Elem-Ty | `Γ ⊢ B : Type` | `Γ ⊢ B` |
+| Elem-TyEq | `Γ ⊢ B ≡ B′ : Type` | `Γ ⊢ B ≡ B′` |
+| Eqn-Ty | `Γ ⊢ l : B`; `Γ ⊢ r : B` | `Γ ⊢ l =_B r` |
+| Eqn-TyEq | `Γ ⊢ B ≡ B′`; `Γ ⊢ l ≡ l′ : B`; `Γ ⊢ r ≡ r′ : B` | `Γ ⊢ (l =_B r) ≡ (l′ =_B′ r′)` |
+| Eqn-Tm (both ways) | | `Γ ⊢ l ≡ r : B` iff `Γ ⊢ ⋆ : l =_B r` |
+
+Remarks for the prose of the section.
+
+- Relative to the old figure there are three changes: the Π-rules require their telescopes to be
+  environments; there is a second universe with the inclusion rule; equations are formed at a sort
+  expression only.
+- The environment premises on Π-TyEq, Π-Tm and Π-TmEq are needed because the presupposition rules
+  are closure conditions. Without the premise, `Γ.(X : Type) ⊢ X : Type` would give
+  `Γ ⊢ X : [X : Type]Type`, and by presupposition the entry `[X : Type]Type` would be well formed.
+- Type-Ty needs no restriction. A hypothesis must be a metavariable type, so it cannot conclude
+  with a universe, although `Type` is a well-formed type over every well-formed context.
+- Π-TyEq was first stated to the user with the premises `Γ ⊢ [Θ]C` and `Γ ⊢ [Θ′]C′` in place of
+  the two environment premises. The two forms are interderivable (context conversion one way,
+  inversion the other). The user chose the form in the table, which makes all four Π-rules
+  uniform.
+
+### 4.4 The definition (`def:tos`)
+
+The framework is the type theory over the relative monad of kinded expressions with the modules
+of `def:hypothetical` and the rules of §4.3. Its syntax `Syn` is the contextual natural model of
+`def:type-theory`. A *signature* is a well-formed context.
+
+### 4.4a Layout of §2.4.2 (consolidated 2026-11-27; the user answered "Looks good" to the first statement)
+
+Order of the section, about two pages:
+
+1. Opening paragraph, kept from the old text.
+2. Roles: a context of `ToS^ω` is a signature, its entries declare slots; the hypotheses of a slot
+   are its metavariables and are assumed; the hypotheses of a metavariable are variables and are
+   bound; what is bound inside a variable type is bound again. Assumed: an element of any sort,
+   or an equation. Bound: an element of a sort in `type`. Uemura cited (Defs. 4.3.3–4.3.5), with
+   the one difference that his variables bind nothing.
+3. Definition of the two derived forms, in the style of `def:derived-forms`: five rules read as
+   equivalences, by recursion on telescopes (two for `ctx`, three for `env`). Words: "variable context" (notation `ctx`),
+   "environment" (`env`), "variable type", "metavariable type".
+4. Example over `i : type` and a sort `o`: `(φ : [x : i] o)` is an environment; `(φ : [X : [x :
+   i] o] o)` is one exactly when `o : type`; `(X : Type)` is not.
+5. Three paragraphs on the rules: hypotheses (why all four Π-rules carry the environment
+   premise), conclusions (two universes, inclusion, equations at a sort expression), directions
+   and converses (forward references to `prop:inversion` and `fig:tos-admissible` of step D).
+6. Remark comparing with Uemura's rules: his split is in the grammar, ours in two predicates;
+   his three application rules against our one; no propositions on our side.
+7. The figure, label `fig:tos`: Π-Ty, Π-TyEq, Π-Tm (double line), Π-TmEq, Type-Ty (one rule,
+   two conclusions), Incl-Tm, Incl-TmEq, Elem-Ty, Elem-TyEq, Eqn-Ty, Eqn-TyEq, Eqn-Tm (double
+   line).
+8. `def:tos`, over the relative monad of kinded expressions. A double line stands for the rule
+   drawn and the rule that exchanges its conclusion with its last premise.
+
+Consistency edits with the step: the sentence after `def:hypothetical` loses "families and"; the
+chapter introduction says "kinded expressions" where it said 𝔼.
+
+Rank is that of Chapter 1 (`\rank` of an arity): a variable type of rank n is one whose arity has
+rank n, and the order of a theory is the largest rank of the arities of its slots (`all_n` has
+rank n + 1). Chapter 1 motivates rank 3 by abstraction over symbols; under the new rules that is
+well formed only when the sorts involved are in `type`.
+
+### 4.5 Statements of §2.4.3
+
+**L1 (lifting, `lem:lifting`).** Unchanged: it uses only the generic rules. **[adapts, verbatim]**
+
+**L2 (contexts and environments).** In the framework:
+
+1. `Γ ⊢ Θ ctx` implies `Γ ⊢ Θ env`, and `Γ ⊢ Θ env` implies `⊢ Γ.Θ`;
+2. if `Δ ⊢ σ : Γ` and `Γ ⊢ Θ env`, then `Δ ⊢ Θ[σ] env`, and the same for contexts;
+3. `Γ ⊢ Θ₁ ⋈ Θ₂ env` iff `Γ ⊢ Θ₁ env` and `Γ.Θ₁ ⊢ Θ₂ env`, and the same for contexts.
+
+**[sketch]**: (1) by Incl, Elem-Ty and Π-Ty; (2) by L1 and the substitution rules; (3) by
+unfolding.
+
+**P1 (inversion, `prop:inversion`).**
+
+1. If `Γ ⊢ [Θ]C`, then `Γ ⊢ Θ env` and `Γ.Θ ⊢ C`. If `Γ ⊢ B`, then `Γ ⊢ B : Type`. If
+   `Γ ⊢ l =_B r`, then `Γ ⊢ l : B` and `Γ ⊢ r : B`.
+2. If `Γ ⊢ [Θ]C ≡ [Θ′]C′`, then `Γ ⊢ Θ ≡ Θ′` and `Γ.Θ ⊢ C ≡ C′`. Two equal conclusions have the
+   same form, and `Type` and `type` are not equal. If `Γ ⊢ B ≡ B′`, then `Γ ⊢ B ≡ B′ : Type`. If
+   `Γ ⊢ (l =_B r) ≡ (l′ =_B′ r′)`, then `Γ ⊢ B ≡ B′`, `Γ ⊢ l ≡ l′ : B` and `Γ ⊢ r ≡ r′ : B`.
+3. If `Γ ⊢ u ≡ u′ : [Θ]C`, then `Γ.Θ ⊢ u ≡ u′ : C`.
+
+**[adapts]**: the proof by an "invertible" sub-typing and minimality, with the environment
+condition added to invertibility and L2(2) for stability.
+
+Checked rule by rule on 2026-11-29; the adapted definitions are these. A conclusion `C` is
+*invertible* over Δ if it is a universe; or `C = B` and `Δ ⊢ B : Type`; or `C = (l =_B r)`,
+`Δ ⊢ l : B`, `Δ ⊢ r : B` and `Δ ⊢ B : Type`. An entry `[Θ]C` is invertible over Γ if
+`Γ ⊢ Θ env`, every entry `Θ_i` is invertible over `Γ.Θ_{<i}`, `Γ.Θ ⊢ C`, and `C` is invertible
+over `Γ.Θ`; so `Γ.[Θ]C` is invertible iff `Γ ⊢ Θ env` and `Γ.Θ.C` is invertible. Two entries
+are *invertibly equal* if `Γ ⊢ Θ ≡ Θ′`, `Γ.Θ ⊢ C ≡ C′`, the conclusions have the same form (the
+same universe, two sort expressions, two equations), `Γ.Θ ⊢ B ≡ B′ : Type` for sort expressions,
+and `B ≡ B′`, `B ≡ B′ : Type`, `l ≡ l′ : B`, `r ≡ r′ : B` for equations. The cases that change:
+Π-Ty, Π-Tm (both ways) and Π-TmEq carry the environment premise into the condition; Π-TyEq uses
+its premise `Γ ⊢ Θ′ env` for the invertibility of `Γ.[Θ′]C′` (without that premise one would need
+that being an environment is invariant under equality, which needs generation); Refl-Tm uses the
+upward Π-Tm with the environment from invertibility; Type-Ty, Incl-Tm and Incl-TmEq are
+immediate; Eqn-Ty, Eqn-TyEq and both directions of Eqn-Tm are as before with `B : Type` in place
+of "`c` invertible".
+
+Consequence, to be stated: the well-formed contexts are exactly the telescopes of entries `[Φ]C`
+with `Φ` an environment over the earlier entries and `C` one of `Type`, `type`, a sort expression
+in `Type`, or an equation between elements of a sort.
+
+**P2 (admissible rules, `fig:tos-admissible`, `prop:tos-admissible`, `rem:app`).** App, App-Eq,
+Hyp, Conv-Elem, Inst and Inst-Eq as now, with `c` ranging over the new non-equational conclusions
+and equations at a sort expression. **[adapts]**
+
+Changes found on 2026-11-29: Conv-Elem has the premise `Γ ⊢ B ≡ B′ : Type`; the claim
+`Γ.Θ ⊢ η(x) : c` for `x : [Θ]c ∈ Γ`, and with it App, Hyp and Inst, uses the upward Π-Tm, whose
+environment premise comes from P1(1) (by Presup-Tm), so P2 now depends on P1.
+
+**P3 (generation for terms).** `Γ ⊢ x(t) : c` iff `x : [Θ]c′ ∈ Γ`, `Γ ⊢ t : Θ`, and either
+`Γ ⊢ c′[t] ≡ c`, or `c′ = type` and `c = Type`. In particular a sort expression is in `type` iff
+its head slot is declared in `type`. **[sketch]**: minimality again, for the hereditary form of
+the statement (the arguments satisfy it too); the case of substitution follows the recursion of
+hereditary substitution. The old text had no such statement.
+
+Why it is needed. In this calculus substitution is a rule and application is admissible, so a
+derivation of `Γ ⊢ x(t) : c` may end with a substitution and then says nothing directly about the
+arguments `t`. P3 is the converse of App: the arguments of a well-typed application are well
+typed. Every induction on the structure of terms needs it, and the one such induction is the
+uniqueness half of Theorem 1 (§6.3, generation). In a calculus where application is a rule and
+substitution a theorem, as Uemura's, the same step is an induction on derivations. Its place is
+decision D3.
+
+Analysis of 2026-11-29 (before step D). Two forms.
+
+- *Head form*: if `Γ ⊢ S(t) : type`, then `S` is declared in Γ with conclusion `type`. Proof by
+  minimality in about ten lines: remove from the judgements the `u : [Θ]type` (and the equalities
+  at `[Θ]type`) whose head is declared in `Type`; the result is closed under all rules. For
+  Subst-Tm one uses `x(t)[σ] = σ(x)[⟨p, t[σ]⟩]` (unit law and `lem:instantiation`), that the head
+  of `σ(x)` is a slot of Δ because no entry of an environment has kind `ty` (P1(1)), and that
+  `⟨p, t[σ]⟩` keeps the slots of Δ. This is all that `ex:ctx-env` needs.
+- *Full form* (the statement above). The direction from left to right is a typed counterpart of
+  `lem:substitution`, about a page. Plan of the proof: call a term `x(t)` of `[Θ]c` over Γ
+  *generated* if the statement holds for it over `Γ.Θ` and, recursively, each argument `t_i` is
+  generated at `Ψ_i[t_{<i}]`; show (V) variables `η(x)` are generated, by induction on the shape;
+  (C) generatedness is invariant under equality of contexts and entries, by induction on the
+  term; (S) if the components of `τ : Δ → Γ` are generated and `u` is, then `u[τ]` is, by
+  induction on the pair (largest rank of a shape at which τ is not a variable, `u`): the typing
+  part of every claim is free because the judgements are closed under substitution, and in the
+  hereditary case `x(t)[τ] = τ(x)[⟨p, t[τ]⟩]` the second substitution is not a variable only on
+  the arity of `x`. Then the generated judgements, with types and contexts whose terms are
+  generated, form a typing closed under the rules, as in P1. Not written.
+
+Users of the full form: the uniqueness half of Theorem 1 as planned in §6.3; also the statement
+that being a variable context or an environment is invariant under equality of telescopes
+(`B : type` and `B ≡ B′ : Type` give `B′ : type` only through the arguments of `B′`). The
+definitions of Chapters 3 and 4 do not need that invariance, because Π-TyEq has both environment
+premises. To check at F3: whether uniqueness in Theorem 1 can be derived from initiality (a
+section of the iso-inserter of two morphisms, compared with the identity) instead of an induction
+on terms; if so the full form is not needed.
+
+---
+
+## 5. Chapter 3: initiality of the syntax
+
+### 5.1 Models of the framework (`def:model`, `def:ttos`)
+
+Decided by the user on 2026-11-27 (was D4): several sorts of types, not predicates on one sort.
+
+A *model of the framework* is a natural model (𝒟, ϖ : Tm → Ty) with:
+
+1. *Three sorts of types.* Besides `Ty`, presheaves `Ty_v` of variable types and `Ty_m` of
+   metavariable types, with maps `Ty_v → Ty_m → Ty`. Contexts are extended by types in `Ty`, and
+   the terms of a variable or metavariable type are those of its image in `Ty`.
+2. *Universes.* Closed types `U_r` and `U`; an inclusion `i : [U_r] → [U]`; decodings
+   `El : [U] → Ty_m` and `El_r : [U_r] → Ty_v`, with `El(i(S))` the image of `El_r(S)`.
+3. *Dependent products,* one for each level, compatible with the maps of item 1:
+   - `Π_v(A, C) ∈ Ty_v(Γ)` for `A ∈ Ty_v(Γ)` and `C ∈ Ty_v(Γ.A)`;
+   - `Π_m(A, C) ∈ Ty_m(Γ)` for `A ∈ Ty_v(Γ)` and `C ∈ Ty_m(Γ.A)`;
+   - `Π(A, C) ∈ Ty(Γ)` for `A ∈ Ty_m(Γ)` and `C ∈ Ty(Γ.A)`,
+   with `lam` and `app` mutually inverse and stable under substitution: the pullback square of
+   the current definition for the polynomial functor of ϖ restricted to `Ty_m`.
+4. *Equations between elements.* `Id(l, r) ∈ Ty_m(Γ)` for `l, r : El(S)`, with `refl`, reflection
+   and irrelevance: the pullback square of the current definition, at the types `El(S)` only.
+
+Morphisms preserve all of this strictly. The theory of models is the generalised algebraic theory
+extending that of natural models by these sorts and operations. To settle when writing: whether
+the maps of item 1 are required to be injective (not needed for initiality), and the exact list
+of compatibility equations.
+
+Relative to the old `def:model`: a second universe with `i`; the two new sorts of types; `Π` is
+defined over metavariable types only; `Id` is defined at elements only, no longer at the universe.
+A model of the old kind with a chosen sub-universe is a model of the new kind, with
+`Ty_v = Ty_m = Ty`.
+
+In `Syn` the three sorts are the variable types, the metavariable types and all well-formed
+entries, each up to judgemental equality, and the maps between them leave the raw entry unchanged.
+
+Below, "`V`-type" and "`M`-type" abbreviate variable type and metavariable type, that is, elements
+of `Ty_v` and of `Ty_m`.
+
+### 5.2 The theorem
+
+**Theorem 0 (initiality of the syntax, `thm:initiality`).** `Syn` is the initial model of the
+framework. **[adapts]**
+
+In `Syn`: `U = Type`, `U_r = type`, `El(B) = B`, `i(B) = B`, `Π(A, [Θ]C) = [A ⋈ Θ]C`,
+`lam` and `app` are identities on raw terms, `Id(l, r) = (l =_B r)`, `refl = ⋆`; `M` and `V` are
+the metavariable types and the variable types of §4.2.
+
+### 5.3 What changes, section by section
+
+| Current | Change |
+|---|---|
+| `def:model`, `def:ttos`, `lem:tos-models` | as in §5.1 |
+| `rem:atoms` | the atoms are the types `El(S)` only |
+| `lem:mod-limits`, `def:sub-model`, `lem:equaliser` | add `i` and the two new sorts of types to the list of structure; the forgetful functor records six sets |
+| `lem:raw-structure` | add `U_r`, `i`; `Π` defined when the first argument is a metavariable type |
+| `lem:rules-closure`, `prop:syn-model` | closure under the three `Π` uses P1(1) and L2(3); the variable and metavariable types of `Syn` are the classes of those of 𝒲 |
+| `prop:minimality` | the rules defining ℋ gain the cases of `type` and of the environment condition; a sub-model has its own variable and metavariable types, so the conclusion includes that those of `Syn` are generated by the constructors |
+| §3 Interpretation | semantic telescopes are telescopes of `M`-types; the interpretation of `[Θ]C` is defined when each entry of Θ is interpreted in `M`; a slot declared in `type` and used at `Type` is interpreted through `i` |
+| `prop:typing-relation`, `thm:initiality` | closure under the new figure |
+
+A by-product worth a remark: by minimality every type of `Syn` is `Π_Θ(c)` for a telescope Θ of
+`M`-types and an atom `c`, every `M`-type is `Π_Δ(El S)` or `Π_Δ(Id(l, r))` for a telescope Δ of
+`V`-types, and every `V`-type is `Π_Δ(El(i S))`. So the canonical forms of types are obtained
+without inspecting raw syntax.
+
+---
+
+## 6. Chapter 4: theories
+
+### 6.1 Categories with representable maps
+
+Recalled without proof **[cited]**: a CwR and its morphisms (Def. 3.2.1); a type theory is a small
+CwR (3.2.3); a model of a type theory 𝒯 is a category S with a terminal object and a morphism of
+CwRs 𝒯 → DFib_S (3.2.4); morphisms of models (3.2.5); the initial model I(𝒯), whose base category
+is the full subcategory 𝒯_r of the objects with a representable map to the terminal object, with
+I(𝒯)(y) = 𝒯_r/y (Def. 5.4.2, Thm. 5.4.4); 𝒞/x is 𝒞 with a freely adjoined global section of x
+(Prop. 5.3.2); every small CwR is the syntactic CwR of a SOGAT (§4.8.4).
+
+**Definition (D5).** A CwR is *Π-closed* if the pushforward of a representable map along a
+representable map is representable.
+
+Examples: a locally cartesian closed category with all maps representable; presheaves with all
+maps representable; DFib_S when S is locally cartesian closed. DFib_S is not Π-closed in general
+(Rem. 3.2.11).
+
+Why the property appears. It is not an extra axiom; it is what a variable type with binders means
+in a CwR.
+
+1. Binding is pushforward: for a metavariable `h : [Δ]K` of an environment Φ, the object
+   `Φ.(h : [Δ]K)` is the pushforward of `Φ.Δ.(k : K) → Φ.Δ` along the projection `Φ.Δ → Φ`.
+2. A CwR has pushforwards along representable maps only, and morphisms of CwRs, hence models,
+   preserve only those. So the projection of every context must be a representable map.
+3. If Δ contains a function variable `f : [x : A]B`, its projection `Φ.(f : [x : A]B) → Φ` is
+   itself the pushforward of `Φ.(x : A).(y : B) → Φ.(x : A)` along `Φ.(x : A) → Φ`, two
+   representable maps. By 2 it must be representable.
+
+With first-order variables only, step 3 does not occur, which is why Uemura can leave the property
+out. That all such pushforwards are representable in `Cl(Σ)`, and not only those a given theory
+binds, is the decision that every telescope of variable types is a context.
+
+**Lemma 6.1 (the image of a Π-closed CwR).** Let 𝒯 be Π-closed and F : 𝒯 → 𝒞 a morphism of CwRs.
+The pullbacks of the maps F(u), for u representable in 𝒯, form a class R_F of representable maps
+of 𝒞 that is stable under pullback and closed under composition and under pushforward along its
+members. Hence F is a morphism into the Π-closed CwR (𝒞, R_F). **[sketch]**: a pushforward of a
+pullback of F(g) along a pullback of F(f) is a pullback of F applied to the generic such
+pushforward, which lives over the polynomial object of f and is representable in 𝒯.
+
+So nothing is lost by stating universal properties for Π-closed targets.
+
+### 6.2 Theories and their syntactic categories
+
+Kept from the current §4.1, adapted to the new framework: signatures, the contextual slice
+`Syn//Σ`, the classifying property of the slice (`prop:classifying`), morphisms of signatures.
+
+**Definitions.**
+
+- A *theory* is a signature Σ: an object of `Syn`. Its slots are sort slots `[Φ]Type` and
+  `[Φ]type`, element slots `[Φ]K`, and axioms `[Φ](l =_K r)`.
+- An *environment* over Σ is a telescope over Σ of `M`-types of `Syn`; a *context* over an
+  environment Φ is a telescope over Σ.Φ of `V`-types. By L2 and P1 these are the derived forms of
+  §4.2.
+- `Cl(Σ)` is the full subcategory of `Syn//Σ` on the environments. A morphism Φ → Ψ is an
+  instantiation of Ψ over Σ.Φ up to judgemental equality. A map is *representable* if it is
+  isomorphic to a projection `Φ.Δ → Φ` of a context.
+- Rank and order: a variable type `[Δ]K` has rank 0 if Δ is empty and otherwise one more than the
+  largest rank in Δ. Σ has *order 1* if its slots bind no variables, and *order n + 2* if the
+  variables they bind have rank at most n. Order 1 is the generalised algebraic theories, order 2
+  the second-order ones.
+
+**Proposition 6.2.** `Cl(Σ)` is a small Π-closed CwR. The terminal object is the empty
+environment; the pullback of `Φ.Ψ → Φ` along `t : Φ′ → Φ` is `Φ′.Ψ[t]`; the equaliser of two
+instantiations is the extension by the equations between their components; the pushforward of
+`Φ.Δ.Ψ → Φ.Δ` along `Φ.Δ → Φ` is `Φ.[Δ]Ψ`, where `[Δ]Ψ` prepends Δ to every entry of Ψ; and
+`[Δ]Ψ` is a context if Ψ is. **[sketch]**: the counterpart of Uemura's Prop. 4.8.4, with the
+canonical forms of §5.3.
+
+**Proposition 6.3.** A morphism Σ′ → Σ of `Syn` induces a morphism of CwRs `Cl(Σ) → Cl(Σ′)` by
+base change, so isomorphic signatures have equivalent syntactic categories. For an environment Φ
+over Σ, `Cl(Σ.Φ) ≃ Cl(Σ)/Φ`. **[sketch]**
+
+### 6.3 The universal property
+
+For a CwR 𝒞 write k(𝒞) for its groupoid of objects, k(𝒞^→) for that of its maps, k(R_𝒞) for that
+of its representable maps.
+
+**Theorem 1 (`Cl(Σ)` is freely generated by the slots).** Let Σ.A be a theory with last slot
+`A = [Φ]C`, let `w : Cl(Σ) → Cl(Σ.A)` be the weakening, and let 𝒞 be a Π-closed CwR.
+
+1. `Cl(())` is the terminal category, and it is the initial CwR.
+2. If `C = Type`, the square formed by restriction along w, evaluation at Φ, evaluation at the
+   generic sort `wΦ.(X : A(Φ)) → wΦ` and the codomain functor is a pullback of groupoids:
+
+       CwR(Cl(Σ.A), 𝒞)  ≃  CwR(Cl(Σ), 𝒞) ×_{k(𝒞)} k(𝒞^→).
+
+3. If `C = type`, the same holds with k(R_𝒞) in place of k(𝒞^→).
+4. If `C = K` is a sort expression, `CwR(Cl(Σ.A), 𝒞)` is the groupoid of pairs of an
+   `F ∈ CwR(Cl(Σ), 𝒞)` and a section of `F(Φ.(X : K) → Φ)`.
+5. If `C = (l =_K r)`, restriction along w is fully faithful, and its essential image consists of
+   the F with `F(l) = F(r)`.
+
+So a morphism of CwRs `Cl(Σ) → 𝒞` is the same as an *interpretation* of Σ in 𝒞: a map for every
+sort slot, representable for the slots in `type`, a section for every element slot, such that the
+axioms hold. By Lemma 6.1, for a CwR 𝒞 that is not Π-closed, such a morphism is an interpretation
+in which, in addition, every context is interpreted by a representable map.
+
+At order 2, with `Cl₀` of §6.5 in place of `Cl` and arbitrary CwRs as targets, this is the
+counterpart of Uemura's Thm. 4.8.18, in the form of the list that follows his Prop. 4.8.4.
+
+**[sketch]** Proof in three parts.
+
+- *The model of the framework of a CwR.* For a small Π-closed 𝒞, presheaves on 𝒞 form a model
+  𝐄(𝒞) of the framework: `U` is Hofmann's split classifier of the maps of 𝒞, `U_r` that of the
+  representable maps, `M` the families whose fibres over representables are maps of 𝒞, `V` those
+  whose fibres are representable maps of 𝒞, `Π` and `Id` those of presheaves. Its telescopes of `M`-types over the terminal
+  object form a category equivalent to 𝒞. This adapts `lem:presheaf-model`.
+- *Existence.* By Theorem 0 and `prop:classifying`, a global element of the interpretation of Σ
+  in 𝐄(𝒞) is a morphism of models `Syn//Σ → 𝐄(𝒞)`. It preserves `M` and `V`, so it restricts to
+  a morphism of CwRs `Cl(Σ) → 𝒞`. Extending a global element by one slot is the datum named in
+  the corresponding case of the theorem, after a choice of splitting.
+- *Generation.* Every environment over Σ.A is obtained from the image of w and the new slot by
+  finite limits and pushforwards along representable maps, and every instantiation by the
+  corresponding operations on maps. This is an induction on canonical forms, with P3; it is the
+  one place of the chapter where raw syntax is inspected. It gives full faithfulness, and that
+  every morphism of CwRs out of `Cl(Σ)` arises from a global element.
+
+### 6.4 Models and initiality
+
+**Definition.** A *model* of a theory Σ is a model of the type theory `Cl(Σ)`, and a morphism of
+models is a morphism of such models.
+
+**Theorem (Uemura, Thm. 5.4.4) [cited].** The model I(Cl(Σ)) is initial. Its base category
+consists of the contexts over Σ and their substitutions, and its value at an environment Φ is the
+presheaf of instantiations of Φ. This is the syntax of Σ, with contexts of all ranks.
+
+**Corollary (models, concretely).** By Theorem 1 and Lemma 6.1, a model of Σ over S is an
+interpretation of Σ in discrete fibrations over S such that every context is interpreted by a
+representable map: S has context extension by variables of every variable type.
+
+Uemura's theories over a type theory and his equivalence with democratic models (Thm. 5.1.8)
+apply as they stand.
+
+Examples, to be worked out: monoids (order 1); dependent type theory, with and without Π-types
+(order 2); the untyped λ-calculus with `tm : type` (order 2); the eliminator of W-types without
+Π-types, which binds function variables (order 3; cf. Rem. 3.2.12).
+
+A family of every order, proposed to the user on 2026-11-27: n-th order logic. With `i : type`,
+`o : type`, `prf : [φ : o] type` and the relational types `P₀ := i`, `P_{k+1} := [X : P_k] o`, the
+quantifier `all_n : [φ : [X : P_{n-1}] o] o` binds a variable of rank n − 1, so n-th order logic
+has order n + 1 (first-order logic is a SOGAT). Its elimination rule
+`all₂E : [φ : [X : [x : i] o] o, ψ : [x : i] o, p : prf(all₂(φ))] prf(φ(ψ))` is full comprehension,
+obtained as substitution. It needs `o : type`. Theorem 3 specialises to the many-sorted
+presentation: naming `[x : i] o` by a sort of sets with comprehension terms (lam), membership
+(app), β and η gives a SOGAT; naming all relational types gives Church's simple type theory. A
+second family: trees branching over an iterated function space, in a type theory without Π-types.
+
+Why these theories are well formed ("positive" in the old vocabulary), as explained to the user:
+the universes occur only as conclusions of the three sort slots, so no sort is assumed; and each
+`P_k` is a variable type by induction on k, since `i : type`, `o : type` and the hypothesis of
+`P_{k+1}` is a variable context. The occurrences of `o` to the left of the binders are harmless
+because a bound variable of a representable type is context extension in a model, not a function
+space; this is also why the models are of Henkin kind. With `o : Type` the type `P₁` is not a
+variable type and `all₂` is rejected; a quantifier over sorts, `[φ : [A : Type] o] o`, is rejected
+because it assumes a sort.
+
+### 6.5 Second-order theories and conservativity
+
+Call a variable type *first-order* if its rank is 0. For a theory Σ of order at most 2 let
+`Cl₀(Σ)` be the full subcategory of `Cl(Σ)` on the environments that bind only first-order
+variables, with the maps isomorphic to projections of first-order contexts as representable maps,
+and `i : Cl₀(Σ) → Cl(Σ)` the inclusion.
+
+**Theorem 2 (conservativity).** Let Σ have order at most 2.
+
+1. `Cl₀(Σ)` is a CwR, and i is fully faithful and preserves finite limits, representable maps and
+   pushforwards along them. It does not reflect representable maps: `Φ.(f : [x : A]B) → Φ` is
+   representable in `Cl(Σ)` only.
+2. For every Π-closed CwR 𝒞, restriction along i is an equivalence
+   `CwR(Cl(Σ), 𝒞) ≃ CwR(Cl₀(Σ), 𝒞)`. So i exhibits `Cl(Σ)` as the Π-closure of `Cl₀(Σ)`.
+3. If ℳ is a model of `Cl(Σ)`, then ℳ ∘ i is a model of `Cl₀(Σ)` with the same base category.
+4. For every model ℳ of `Cl₀(Σ)` there are a model ℳ̂ of `Cl(Σ)` and a morphism of models
+   `e : ℳ → ℳ̂ ∘ i` whose functor on base categories is fully faithful and whose components
+   `ℳ(X)(I) → ℳ̂(iX)(eI)` are bijections.
+5. The initial model of `Cl₀(Σ)` is the restriction of the initial model of `Cl(Σ)`: over a
+   first-order context the two have the same terms and the same equations.
+
+**[sketch]** (1) is read off Proposition 6.2. (2) is Theorem 1 for both categories; the
+generation part for `Cl₀(Σ)` is the same induction restricted to first-order environments. (5)
+follows from (1) and the description of the initial model. For (4): by (2), ℳ extends to a
+morphism N from `Cl(Σ)` to presheaves on the base S with all maps representable. Let Ŝ be the
+least full subcategory of presheaves on S that contains the representables and is closed under
+pullbacks of the maps N(p), p a context projection. Then ℳ̂(Φ)(X) := Hom(X, N(Φ)) for X in Ŝ is a
+model over Ŝ, because the right Kan extension along a fully faithful functor preserves limits and
+pushforwards.
+
+**Adequacy (D9).** Claim: `Cl₀(Σ)` is equivalent to Uemura's `Cl` of Σ read as a SOGAT. The two
+categories are free on the same generators, by Theorem 1 and by his Thm. 4.8.18, so the proof
+would be an induction on the signature that matches environments on the two sides. Not done. The
+results above do not depend on it: Uemura's general theory applies to `Cl₀(Σ)` because it is a
+small CwR.
+
+### 6.6 Reduction to second order
+
+**Lemma 6.4 (naming a function type).** Let Φ be an environment over Σ and `[Δ]K` a variable
+type over Φ. Let Σ′ extend Σ by
+
+    F    : [Φ] type
+    lam  : [Φ, f : [Δ]K] F(Φ)
+    app  : [Φ, g : F(Φ), Δ] K
+    β    : [Φ, f : [Δ]K, Δ]  app(Φ, lam(Φ, f), Δ) =_K f(Δ)
+    η    : [Φ, g : F(Φ)]     lam(Φ, {Δ} app(Φ, g, Δ)) =_{F(Φ)} g.
+
+Then the weakening `Cl(Σ) → Cl(Σ′)` is an equivalence of categories under which representable
+maps correspond. **[sketch]**: by Theorem 1 there is a morphism back, sending F to the
+representable map `Φ.(f : [Δ]K) → Φ`, and the two composites are isomorphic to identities by the
+uniqueness in Theorem 1.
+
+**Theorem 3 (reduction to second order).** Let Σ be a theory.
+
+1. *Finite form.* Naming the types of the variables that the slots of Σ bind, innermost first,
+   gives a finite extension of Σ that is isomorphic in `Syn` to a signature Σ₂ of order at most
+   2, and `Cl(Σ) ≃ Cl(Σ₂)` as CwRs.
+2. *Countable form.* Let Σ^Π add to Σ₂ a function sort
+   `Fun_{P,Q} : [φ : Φ_P, ψ : [x : P(φ)]Φ_Q] type` with `lam`, `app`, β, η for all `P`, `Q` among
+   the sort slots in `type` and, recursively, the function sorts. Then Σ^Π has order at most 2
+   and countably many slots, `Cl₀(Σ^Π)` is Π-closed, and
+
+       Cl(Σ) ≃ Cl(Σ^Π) ≃ Cl₀(Σ^Π)
+
+   as CwRs. Hence the models of Σ and the models of the second-order theory Σ^Π in Uemura's sense
+   form equivalent (2,1)-categories, and the initial models correspond.
+3. *Abstract form* **[cited]**. `Cl(Σ)` is a small CwR, so it is equivalent to the syntactic CwR
+   of a SOGAT by Uemura's §4.8.4.
+
+**[sketch]** (1) is Lemma 6.4 finitely often and Proposition 6.3. (2): the first equivalence is
+Lemma 6.4 along a chain; for the second, with all function sorts present the pushforward of a
+first-order context along a first-order context is isomorphic to a first-order context, so
+`Cl₀(Σ^Π)` is Π-closed and Theorem 2(2) makes i an equivalence. (2) needs signatures with
+countably many slots (D8); (1) and (3) do not.
+
+Read together with Theorem 2, for Σ of order at most 2:
+
+    Cl₀(Σ)  ↪  Cl(Σ)  ≃  Cl₀(Σ^Π).
+
+Our semantics of a SOGAT is Uemura's semantics of the same SOGAT with function sorts added, and
+that extension is conservative. The two semantics agree exactly when the SOGAT already has
+function sorts, as dependent type theory with Π-types does.
+
+### 6.7 Limits of the framework
+
+A section with examples, not a theorem (D10).
+
+- Binding a variable is a pushforward along its type, and a CwR has pushforwards along
+  representable maps only. So a bound variable must have a representable type, and closure of the
+  representable maps under pushforward is the most that can be asked.
+- A sort variable would need an object of sorts. Example: `(B : Type, w : [X : Type]B)`.
+- Arbitrary pushforwards are excluded for the reason Uemura gives in Rem. 3.2.12.
+- Examples from the earlier analysis: the natural numbers with a non-numeral constant; the
+  λ-calculus with a non-representable sort of terms; the signature
+  `(A : Type, φ : [H : [X : Type]X, a, b : A] a =_A b)`, which no property of presheaf models
+  separates from `(A : Type)`.
+
+---
+
+### 6.8 Positioning, as discussed with the user on 2026-11-27
+
+*What a positive theory is, conceptually.* Every rule is an operation on terms with free
+variables and on nothing else. A premise is an element in a context extended by bound variables;
+a bound variable is a generic element (one more unknown), which needs its type to be
+representable; a function variable is a generic function. A rule never ranges over all sorts
+(an assumed sort) nor over all elements of a non-representable sort (a function space). Hence
+the syntax satisfies its own rules and is the initial model.
+
+*Natural non-positive example of rank 3.* Countably branching trees with the induction principle
+for an arbitrary family of sorts:
+`Ord : Type`, `zero : Ord`, `lim : [f : [n : N] Ord] Ord`,
+`rec : [C : [a : Ord] Type, z : C(zero), l : [f : [n : N] Ord, h : [n : N] C(f(n))] C(lim(f)), a : Ord] C(a)`.
+It assumes a family of sorts, and it binds `f`, `h` whose types do not end in a sort of `type`.
+The positive version lives inside a type theory (`C : [a : tm(Ord)] ty`, `f : [n : tm(N)] tm(Ord)`)
+and still has rank 3. Second way to fail: `all₂` with `o : Type`.
+
+*Why only second order so far* (for the introduction and related work).
+1. No need in practice: Uemura, Rem. 3.2.12, "variable binding in a type theory only occurs at
+   the 'first-order' level", and higher-order binding "can be performed by a combination of
+   first-order variable binding and Π-types".
+2. The established models do not support it: Rem. 3.2.11, closure of representable maps under
+   pushforward "fails in DFib_C unless the base category C is locally cartesian closed". With
+   higher-rank variables a natural model is no longer automatically a model; frameworks were
+   built to recover the established notions without adequacy theorems (Rem. 4.1.1).
+3. Nothing is gained semantically: every positive theory is equivalent to a second-order one
+   (Theorem 3); Abel 2001 proves an instance for λμ.
+4. The known way to get more was all pushforwards (LF, Gratzer–Sterling), at the price Uemura
+   names in Rem. 3.2.12 (models no longer compactly generated).
+So the contribution is not a new well-behaved class that was overlooked, but a direct syntax of
+every rank for the same semantic class, with the exact relation to second order (Theorems 2, 3).
+
+*Smallest example of a model without function contexts* (explained to the user; candidate for
+§6.5). Σ = (`A : type`). In its syntactic model with first-order contexts, the context of length m
+has exactly m terms of `A`, and a substitution from m into a context of length k is one of m^k
+tuples. A context for a function variable `f : [x : A] A` would need m + 1 substitutions from m
+(the m variables and the bound one), and m^k = m + 1 has no solution for all m. In `Cl(Σ)` that
+context exists. So a rule binding a function variable has no reading "term in an extended
+context" in such a model; the alternative reading, a function on all semantic elements, is the
+presheaf exponential by a non-representable object, which contains exotic members and is not
+preserved by morphisms of models (compare Hofmann's analysis of higher-order abstract syntax,
+to be checked before citing).
+
+*Kaposi–Xie against Uemura* (the user asked on 2026-11-27 why Kaposi and Xie translate SOGATs to
+GATs while Uemura and we give semantics directly). Same models, two routes. A second-order model
+(binders as functions, no contexts) has "no meaningful notion of homomorphism" (Kaposi–Xie, FSCD
+2024), so both use first-order models, with explicit contexts. Kaposi and Xie obtain them by a
+translation of signatures into GAT signatures and take algebras of the result; Uemura defines a
+model as a category of contexts with a structure-preserving functor from the syntactic category
+to presheaves over it, and the GAT-like description appears on unfolding. We follow Uemura: no
+translation is needed to define models or to prove initiality; the first-order description of
+the models of a given theory is the corollary of Theorem 1 in §6.4. A uniform translation of a
+theory of any rank to the GAT of its models is not planned. Not checked: whether Kaposi and Xie
+prove that their models agree with Uemura's.
+
+*For decision D7.* Without proposition symbols and hypotheses in contexts, cubical type theory,
+Uemura's motivating case for hypotheses (his Def. 4.3.3), is not directly a theory of the
+framework.
+
+---
+
+## 7. Obligations
+
+| # | Statement | Mark | Remark |
+|---|---|---|---|
+| 1 | L2, P1, P2 | adapts | step D; expected routine |
+| 2 | P3, generation for terms | sketch | new; the delicate case is substitution |
+| 3 | Theorem 0 | adapts | step E; long but mechanical |
+| 4 | Proposition 6.2, 6.3 | sketch | step F2 |
+| 5 | The model 𝐄(𝒞) | sketch | strictness through Hofmann's splitting |
+| 6 | Theorem 1, generation | sketch | the main technical work of Chapter 4 |
+| 7 | Lemma 6.1 | sketch | short |
+| 8 | Theorem 2(4), completion | sketch | short once Theorem 1 is available |
+| 9 | Lemma 6.4, Theorem 3(1) | sketch | from Theorem 1 |
+| 10 | Theorem 3(2) | sketch | needs D8 |
+| 11 | Adequacy | not done | optional (D9) |
+
+Theorem 1 is the critical item: Theorems 2 and 3 and the concrete description of models all rest
+on it.
+
+---
+
+## 8. Labels: what becomes of the current text
+
+| Current | Fate |
+|---|---|
+| `sec:tos-raw`, `def:kinds` … `prop:tos-raw` | in the text; `def:hypothetical` and `def:entry-action` to be edited |
+| `sec:tos-rules`, `fig:tos`, `def:tos` | cut; rewritten at step C |
+| `lem:lifting` | cut; restored unchanged |
+| `prop:inversion` | cut; restated, proof adapted |
+| `fig:tos-admissible`, `prop:tos-admissible`, `rem:app` | cut; restored with small changes |
+| Chapter 3, all labels | cut; restored with the changes of §5.3 |
+| `def:signature`, `ex:lambda` | cut; restored, with `tm : type` in the example |
+| `def:contextual-slice` … `lem:signature-morphisms` | cut; restored |
+| `lem:presheaf-model` | cut; becomes the model 𝐄(𝒞) of §6.3 |
+| `def:theory` … `ex:models` (§4.2 of the chapter) | cut; not restored, replaced by §6.2–§6.7 |

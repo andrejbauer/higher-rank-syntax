@@ -3,7 +3,7 @@
 \providecommand{\free}[1]{\langle\!\langle #1 \rangle\!\rangle}
 \providecommand{\TNM}{\mathbb{T}_{\mathsf{NM}}}
 
-This chapter constructs the well-typed syntax of $\ToS^\omega$ from the raw syntax of \cref{ch:raw-syntax}. \Cref{sec:natural-models,sec:shaped-syntax,sec:typings} are general: \cref{sec:natural-models} collects what we need of natural models; \cref{sec:shaped-syntax} identifies the category in which syntax over a set of shapes lives and describes, for a relative monad $T$ on a category of finite sets of shaped variables, the raw syntax as an object of it; and \cref{sec:typings} describes the judgement layers that can be imposed on the raw syntax, which we call typings. \Cref{sec:type-theories} defines the type theories over $T$, each specified by its raw types and a set of rules, and $\ToS^\omega$ as the type theory over the relative monad $\bE$ whose raw types are hypothetical judgements.
+This chapter constructs the well-typed syntax of $\ToS^\omega$ from the raw syntax of \cref{ch:raw-syntax}. \Cref{sec:natural-models,sec:shaped-syntax,sec:typings} are general: \cref{sec:natural-models} collects what we need of natural models; \cref{sec:shaped-syntax} identifies the category in which syntax over a set of shapes lives and describes, for a relative monad $T$ on a category of finite sets of shaped variables, the raw syntax as an object of it; and \cref{sec:typings} describes the judgement layers that can be imposed on the raw syntax, which we call typings. \Cref{sec:type-theories} defines the type theories over $T$, each specified by its raw types and a set of rules, and $\ToS^\omega$ as the type theory over the relative monad $\widetilde{\bE}$ of kinded expressions, with hypothetical judgements as its raw types.
 
 \section{Natural models}
 \label{sec:natural-models}
@@ -131,8 +131,8 @@ By \cref{lem:right-adjoint}, a natural model is a representable $\varpi$ togethe
 \begin{definition}\label{def:tnm}
     The \emph{theory of natural models} $\TNM$ is Dybjer's generalised algebraic theory of categories with families~\cite[\S2.2]{Dybjer1996}, in the sense of Cartmell~\cite{Cartmell1986}, displayed using the usual syntactic sugar, as in~\cite[Rem.~2]{CastellanClairambaultDybjer2021} and~\cite[Defs.~12 and~13]{KaposiXie2024}:
     \begin{align*}
-        &\mathsf{Ob} : \mathsf{type}, \quad \mathsf{Hom} : [\Delta, \Gamma : \mathsf{Ob}]\,\mathsf{type}, \quad \Ty : [\Gamma : \mathsf{Ob}]\,\mathsf{type},\\
-        &\Tm : [\Gamma : \mathsf{Ob}, A : \Ty(\Gamma)]\,\mathsf{type};\\
+        &\mathsf{Ob} : \mathsf{Type}, \quad \mathsf{Hom} : [\Delta, \Gamma : \mathsf{Ob}]\,\mathsf{Type}, \quad \Ty : [\Gamma : \mathsf{Ob}]\,\mathsf{Type},\\
+        &\Tm : [\Gamma : \mathsf{Ob}, A : \Ty(\Gamma)]\,\mathsf{Type};\\
         &\id : [\Gamma : \mathsf{Ob}]\,\mathsf{Hom}(\Gamma, \Gamma), \quad \mathsf{comp} : [\sigma : \mathsf{Hom}(\Delta, \Gamma), \tau : \mathsf{Hom}(\Xi, \Delta)]\,\mathsf{Hom}(\Xi, \Gamma),\\
         &\sigma \circ \id = \sigma, \quad \id \circ \sigma = \sigma, \quad (\sigma \circ \tau) \circ \upsilon = \sigma \circ (\tau \circ \upsilon);\\
         &\pt : \mathsf{Ob}, \quad {!} : [\Gamma : \mathsf{Ob}]\,\mathsf{Hom}(\Gamma, \pt), \quad [\tau : \mathsf{Hom}(\Gamma, \pt)]\ \tau = {!}_\Gamma;\\
@@ -796,13 +796,13 @@ Two premises are not raw judgements on their face. In the rule for $\vdash \Gamm
     The \emph{syntax} of $\TT$ is the $S^+$-shaped contextual natural model $\Syn_{\TT} \coloneqq \cat{W}_{\jdg_{\TT}}/{\equiv_{\TT}}$ of \cref{prop:quotient}.
 \end{definition}
 
-In the rest of this section we define $\ToS^\omega$ as a type theory over the relative monad of expressions of \cref{ch:raw-syntax}. Its raw types are hypothetical judgements: a conclusion, which is a family of types, an element of a type, or an equation, under a telescope of hypotheses, which are again hypothetical judgements. The rules of \cref{fig:tos} say when such a judgement is well formed, when two of them are equal, and what counts as evidence for one.
+In the rest of this section we define $\ToS^\omega$ as a type theory over the relative monad of kinded expressions, a variant of the relative monad of expressions of \cref{ch:raw-syntax}. Its raw types are hypothetical judgements: a conclusion, which is a family of sorts, an element of a sort, or an equation, under a telescope of hypotheses, which are again hypothetical judgements. The rules of \cref{fig:tos} say when such a judgement is well formed, when two of them are equal, and what counts as evidence for one.
 
 \subsection{Raw syntax}
 \label{sec:tos-raw}
 \providecommand{\Tel}{\mathsf{Tel}}
 
-The expressions of \cref{ch:raw-syntax} do not distinguish families of types from their elements. For $\ToS^\omega$ we record this distinction in the arities, by a kind attached to every slot.
+The expressions of \cref{ch:raw-syntax} do not distinguish families of sorts from their elements. For $\ToS^\omega$ we record this distinction in the arities, by a kind attached to every slot.
 
 \begin{definition}\label{def:kinds}
     Let $K \coloneqq \{\mathsf{ty}, \mathsf{tm}\}$ be the set of \emph{kinds}, and define $\widetilde{\bA}$ as the initial algebra of $X \mapsto \List(X \times K)$: an \emph{arity} is a list of \emph{shapes}, and a shape is a pair $(\alpha, \kappa)$ of an arity and a kind. The corresponding slot functor is
@@ -854,10 +854,10 @@ An expression of $\Expr(\Gamma \concat \Phi, \kappa)$ may be regarded as an elem
 \begin{definition}\label{def:hypothetical}
     The families of sets $\mathfrak{C}_0, \mathfrak{C} : \bA \to \Set$ of \emph{non-equational conclusions} and of \emph{conclusions} are
     \begin{align*}
-        \mathfrak{C}_0(\Gamma) &\coloneqq \{\mathsf{type}\} \cup \{\, B \mid B \in \Expr(\Gamma, \mathsf{ty}) \,\},\\
-        \mathfrak{C}(\Gamma) &\coloneqq \mathfrak{C}_0(\Gamma) \cup \{\, l =_c r \mid c \in \mathfrak{C}_0(\Gamma),\ l, r \in \Expr(\Gamma, \kappa_c) \,\},
+        \mathfrak{C}_0(\Gamma) &\coloneqq \{\mathsf{Type}, \mathsf{type}\} \cup \{\, B \mid B \in \Expr(\Gamma, \mathsf{ty}) \,\},\\
+        \mathfrak{C}(\Gamma) &\coloneqq \mathfrak{C}_0(\Gamma) \cup \{\, l =_B r \mid B \in \Expr(\Gamma, \mathsf{ty}),\ l, r \in \Expr(\Gamma, \mathsf{tm}) \,\},
     \end{align*}
-    where $\kappa : \mathfrak{C}_0(\Gamma) \to K$, the \emph{kind} of a non-equational conclusion, is given by $\kappa_{\mathsf{type}} \coloneqq \mathsf{ty}$ and $\kappa_B \coloneqq \mathsf{tm}$. Here $\mathsf{type}$, the \emph{type expressions} $B \in \Expr(\Gamma, \mathsf{ty})$ and the equations $l =_c r$ are formal symbols, so that the unions are disjoint; we use the letters $c, c'$ for non-equational conclusions and $C, C'$ for arbitrary ones. The families of sets of \emph{telescopes}, of \emph{slot entries} and of \emph{equational entries},
+    where $\kappa : \mathfrak{C}_0(\Gamma) \to K$, the \emph{kind} of a non-equational conclusion, is given by $\kappa_{\mathsf{Type}} \coloneqq \mathsf{ty}$, $\kappa_{\mathsf{type}} \coloneqq \mathsf{ty}$ and $\kappa_B \coloneqq \mathsf{tm}$. Here the two \emph{universes} $\mathsf{Type}$ and $\mathsf{type}$, the \emph{sort expressions} $B \in \Expr(\Gamma, \mathsf{ty})$ and the equations $l =_B r$ are formal symbols, so that the unions are disjoint; we use the letters $c, c'$ for non-equational conclusions and $C, C'$ for arbitrary ones. The families of sets of \emph{telescopes}, of \emph{slot entries} and of \emph{equational entries},
     \[
         \Tel : \left|\bA\right| \times \left|\bA\right| \to \Set, \qquad M : \left|\bA\right| \to \Set^S, \qquad E : \left|\bA\right| \to \Set,
     \]
@@ -873,7 +873,7 @@ An expression of $\Expr(\Gamma \concat \Phi, \kappa)$ may be regarded as an elem
     The elements of $M(\Gamma)_s$ and of $E(\Gamma)$ are the \emph{entries} over $\Gamma$, written $[\Theta]C$. Every telescope $\Theta$ lies in $\Tel(\Gamma, \vartheta)$ for exactly one $\vartheta$, its \emph{arity} $\Theta^{\downarrow} \coloneqq \vartheta$, and we identify a conclusion $C$ with the entry $[()]C$.
 \end{definition}
 
-An entry $[\Theta]C$ is a hypothetical judgement: the conclusion $C$ under the hypotheses $\Theta$. The conclusions internalise the four forms of judgement of the object theories~\cite{MartinLof1984}: a type is a term of $\mathsf{type}$, an element of the type $B$ is a term of the conclusion $B$, and the two forms of equality judgement are the equations $l =_{\mathsf{type}} r$ and $l =_B r$. A slot entry $[\Theta]c$ declares a slot of shape $(\Theta^{\downarrow}, \kappa_c)$ that records the slots it binds and whether it is a family or an element. An equational entry declares no slot, so the arity of a telescope counts only its slot entries. Entries generalise the abstracted boundaries by which finitary type theories declare the metavariables of a rule~\cite[\S2.1]{HaselwarterBauer2023}: their hypotheses are again entries, of arbitrary rank, and may be families and equations as well as elements.
+An entry $[\Theta]C$ is a hypothetical judgement: the conclusion $C$ under the hypotheses $\Theta$. The conclusions internalise the forms of judgement of the object theories~\cite{MartinLof1984}: a sort is a term of one of the two universes $\mathsf{Type}$ and $\mathsf{type}$, an element of the sort $B$ is a term of the conclusion $B$, and an equality between two elements of $B$ is the equation $l =_B r$. Of the four forms of judgement, only the equality of sorts is not internalised: no conclusion equates two sort expressions. A slot entry $[\Theta]c$ declares a slot of shape $(\Theta^{\downarrow}, \kappa_c)$ that records the slots it binds and whether it is a family or an element. An equational entry declares no slot, so the arity of a telescope counts only its slot entries. Entries generalise the abstracted boundaries by which finitary type theories declare the metavariables of a rule~\cite[\S2.1]{HaselwarterBauer2023}: their hypotheses are again entries, of arbitrary rank, and may be equations as well as elements.
 
 \begin{definition}\label{def:entry-action}
     For a substitution $\sigma : \Gamma \to \Delta \in \Kl(\widetilde{\bE})$, the maps
@@ -883,7 +883,8 @@ An entry $[\Theta]C$ is a hypothetical judgement: the conclusion $C$ under the h
     \end{gather*}
     are defined by simultaneous recursion:
     \begin{gather*}
-        \mathsf{type}[\sigma] \coloneqq \mathsf{type}, \qquad B[\sigma] \coloneqq \sigma^\sharp(B), \qquad (l =_c r)[\sigma] \coloneqq l[\sigma] =_{c[\sigma]} r[\sigma],\\
+        \mathsf{Type}[\sigma] \coloneqq \mathsf{Type}, \qquad \mathsf{type}[\sigma] \coloneqq \mathsf{type}, \qquad B[\sigma] \coloneqq \sigma^\sharp(B),\\
+        (l =_B r)[\sigma] \coloneqq l[\sigma] =_{B[\sigma]} r[\sigma],\\
         ()[\sigma] \coloneqq (), \qquad (\Theta, A)[\sigma] \coloneqq (\Theta[\sigma], A[\sigma \concat \Theta^{\downarrow}]),\\
         ([\Theta]C)[\sigma] \coloneqq [\Theta[\sigma]]\, C[\sigma \concat \Theta^{\downarrow}].
     \end{gather*}
@@ -966,7 +967,7 @@ Henceforth, $\Raw \coloneqq \Raw(\widetilde{\bE}, M, E)$ is the raw natural mode
         \end{tikzcd}\]
         \item \emph{Terms.} The terms of a slot entry are the expressions over the arity extended by its telescope, of the kind of its conclusion, and an equational entry has the single term $\star$:
         \[
-            \Tm(\Gamma, [\Theta]c) = \Expr(\Gamma^{\downarrow} \concat \Theta^{\downarrow}, \kappa_c), \qquad \Tm(\Gamma, [\Theta](l =_c r)) = \{\star\}.
+            \Tm(\Gamma, [\Theta]c) = \Expr(\Gamma^{\downarrow} \concat \Theta^{\downarrow}, \kappa_c), \qquad \Tm(\Gamma, [\Theta](l =_B r)) = \{\star\}.
         \]
         A substitution $\sigma : \Delta \to \Gamma$ acts on $e : \Tm(\Gamma, [\Theta]c)$ by $e[\sigma] = e[\sigma]^{\Theta^{\downarrow}}$, and on equational terms by $\star[\sigma] = \star$.
         \item \emph{Context extension.} For a type $A$ over $\Gamma$, $\Gamma.A$ is $\Gamma$ extended by $A$. If $A \in M(\Gamma^{\downarrow})_s$, then the projection is $p_A = \inl : \Gamma^{\downarrow} \to \Gamma^{\downarrow} \concat [s]$, the generic term is $\nu_A = \inr \in \Kl(\widetilde{\bE})([s], \Gamma^{\downarrow} \concat [s]) = \widetilde{\bE}(\Gamma^{\downarrow} \concat [s])_s$, and for $\sigma : \Delta \to \Gamma$ and $u \in \Tm(\Delta, A[\sigma]) = \widetilde{\bE}(\Delta^{\downarrow})_s = \Kl(\widetilde{\bE})([s], \Delta^{\downarrow})$, the pairing $\langle \sigma, u \rangle$ is the copairing $\langle \sigma, u \rangle : \Gamma^{\downarrow} \concat [s] \to \Delta^{\downarrow}$ of \cref{lem:kleisli-coproducts}. If $A \in E(\Gamma^{\downarrow})$, then $p_A = \id_{\Gamma^{\downarrow}}$, $\nu_A = \star$, and $\langle \sigma, \star \rangle = \sigma$.
@@ -996,129 +997,87 @@ Henceforth, $\Raw \coloneqq \Raw(\widetilde{\bE}, M, E)$ is the raw natural mode
 
 \subsection{Rules}
 \label{sec:tos-rules}
+\providecommand{\isctx}{\ \mathsf{ctx}}
+\providecommand{\isenv}{\ \mathsf{env}}
 
-A raw type of $\ToS^\omega$ is a hypothetical judgement $[\Theta]C$, and by \cref{lem:telescopes}(3) evidence for it, a term of $[\Theta]C$ over $\Gamma$, is literally evidence for its conclusion $C$ over $\Gamma.\Theta$. The rules of $\ToS^\omega$, collected in \cref{fig:tos}, accordingly fall into two groups: the rules for hypotheses, which are uniform in the conclusion, and the rules for the three conclusions, at the empty telescope.
+A raw type of $\ToS^\omega$ is a hypothetical judgement $[\Theta]C$, and by \cref{lem:telescopes}(3) evidence for it, a term of $[\Theta]C$ over $\Gamma$, is literally evidence for its conclusion $C$ over $\Gamma.\Theta$. The rules of $\ToS^\omega$, collected in \cref{fig:tos}, accordingly fall into two groups: the rules for hypotheses, which are uniform in the conclusion, and the rules for the conclusions, at the empty telescope.
 
-\emph{Hypotheses.} A hypothetical judgement is well formed if its conclusion is well formed under its hypotheses (\textsc{$\Pi$-Ty}), and two of them are equal if their hypotheses and their conclusions are (\textsc{$\Pi$-TyEq}). Evidence for a hypothetical judgement is evidence for its conclusion under its hypotheses, and so is equality of evidence (\textsc{$\Pi$-Tm}, \textsc{$\Pi$-TmEq}); these two rules relate judgements about the same raw terms. Binding is thus not a syntactic operation: abstraction and application are identities, and $\beta$ and $\eta$ hold on the nose, which is how the expressions of $\ToS^\omega$ stay $\beta$-normal and $\eta$-long (\cref{rem:normal-forms}).
+Not every telescope may serve as the hypotheses of an entry. A context of $\ToS^\omega$ is to be read as a signature: an entry of it declares a slot for a sort or for an element of a sort, or imposes an equation. The hypotheses of such an entry are its \emph{metavariables}; they are \emph{assumed}, as the premises of a rule are. The hypotheses of a metavariable are the \emph{variables} that it binds, and the hypotheses of a variable are variables again. What may be assumed and what may be bound differ. Here we follow the framework of Uemura~\cite[\S\S4.1--4.3]{Uemura2021}, in which the hypotheses of a symbol form an environment and those of a metavariable a context: a metavariable stands for an element of an arbitrary sort, or for an equation, whereas a variable stands for an element of a sort of the universe $\mathsf{type}$, the universe of the sorts by which contexts can be extended; and neither stands for a sort. In Uemura's framework a variable binds nothing. That a variable may bind variables, to any depth, is the one respect in which $\ToS^\omega$ departs from it.
 
-\emph{Conclusions.} The conclusion $\mathsf{type}$ is well formed in every well-formed context (\textsc{Type-Ty}). The conclusion $B$, of being an element of $B$, is well formed if $B$ is a type (\textsc{Elem-Ty}), and two such conclusions are equal if the two types are (\textsc{Elem-TyEq}). An equation is well formed if its two sides are evidence for its conclusion $c$ (\textsc{Eqn-Ty}), and two equations are equal if their conclusions and sides are (\textsc{Eqn-TyEq}). Finally, $\star$ is evidence for an equation precisely when its two sides are judgementally equal (\textsc{Eqn-Tm}): read downwards, this is reflexivity, and read upwards, it reflects an equation into a judgemental equality. There are no rules for evidence of $\mathsf{type}$ or of $B$: $\ToS^\omega$ has no constructors of types or of elements, all of which are declared as slots of a context and typed through them (\textsc{App} of \cref{fig:tos-admissible}). In terms of natural models, $\mathsf{type}$ is a universe, the conclusion $B$ its decoding, $l =_c r$ an extensional identity type and $[\Theta]\_$ a dependent product over $\Theta$ with strict $\beta$ and $\eta$.
+The two classes of telescopes are derived judgement forms, in the manner of \cref{def:derived-forms}.
 
-Note that Only \textsc{$\Pi$-Tm} and \textsc{Eqn-Tm} are stated in both directions. The converses of the other rules hold by \cref{prop:inversion} below, because a type is never a hypothesis: a context is extended by types whose well-formedness has been derived, so every derivation of a judgement about an entry $[\Theta]C$, or about two entries, rests on derivations of the corresponding judgements about $\Theta$ and $C$. Evidence, on the other hand, can be hypothetical. The rule \textsc{Var} of \cref{fig:typing} makes the slot $x$ declared by a slot entry $[\Theta]c$ into evidence $\nu = \eta(x)$ for $[\Theta]c$, and an equational entry into evidence $\star$ for itself, without any derivation over the extended context. The upward directions of \textsc{$\Pi$-Tm} and \textsc{Eqn-Tm} are therefore not inversions but the elimination rules of hypotheses: the first is how a slot is applied (\textsc{App}), the second how an equation is used (\textsc{Hyp}). The converse of \textsc{$\Pi$-TmEq} is again admissible: \textsc{Var} provides evidence but no equalities, and the equalities that equational hypotheses yield, through the upward direction of \textsc{Eqn-Tm}, lie at the empty telescope, where the converse is trivial. Lastly, no premise is redundant: the well-formedness of contexts and conclusions is presupposed (\textsc{Presup-Ty}, \textsc{Presup-Tm}), so that, for instance, \textsc{$\Pi$-Ty} has no premise $\vdash \Gamma.\Theta$ and \textsc{Eqn-Ty} no premise $\Gamma \vdash c$. The one premise of this kind is that of \textsc{Type-Ty}, without which \textsc{Presup-Ty} would make every raw context well formed. An equation records the conclusion $c$ of its sides because the judgement $\Gamma \vdash l \equiv r : c$ in \textsc{Eqn-Tm} does.
+\begin{definition}\label{def:ctx-env}
+    Let $\jdg$ be a set of judgements. For a raw context $\Gamma$ and a telescope $\Theta$ over $\Gamma^{\downarrow}$, the derived judgement forms
+    \[
+        \Gamma \vdash \Theta\isctx \qquad \text{and} \qquad \Gamma \vdash \Theta\isenv
+    \]
+    are defined by recursion on telescopes, as finite conjunctions of raw judgements, by the rules
+    \begin{mathpar}
+        \inferrule{\vdash \Gamma}{\Gamma \vdash ()\isctx}
+        \and
+        \inferrule{\Gamma \vdash \Theta\isctx \\ \Gamma.\Theta \vdash \Delta\isctx \\ \Gamma.\Theta.\Delta \vdash B : \mathsf{type}}{\Gamma \vdash (\Theta, [\Delta]B)\isctx}
+        \\
+        \inferrule{\vdash \Gamma}{\Gamma \vdash ()\isenv}
+        \and
+        \inferrule{\Gamma \vdash \Theta\isenv \\ \Gamma.\Theta \vdash \Delta\isctx \\ \Gamma.\Theta.\Delta \vdash B : \mathsf{Type}}{\Gamma \vdash (\Theta, [\Delta]B)\isenv}
+        \\
+        \inferrule{\Gamma \vdash \Theta\isenv \\ \Gamma.\Theta \vdash \Delta\isctx \\ \Gamma.\Theta.\Delta \vdash l =_B r}{\Gamma \vdash (\Theta, [\Delta](l =_B r))\isenv}
+    \end{mathpar}
+    each read as an equivalence, in which $B$ ranges over sort expressions: the conclusion holds iff its premises hold, and a form holds of no telescope for which it has no rule. If $\Gamma \vdash \Theta\isctx$, then $\Theta$ is a \emph{variable context} over $\Gamma$ and its entries are \emph{variable types}; if $\Gamma \vdash \Theta\isenv$, then $\Theta$ is an \emph{environment} over $\Gamma$ and its entries are \emph{metavariable types}.
+\end{definition}
+
+The two forms differ only in the conclusion of an entry: it is a sort of $\mathsf{type}$ in a variable context, and a sort of $\mathsf{Type}$ or an equation in an environment. In both, the hypotheses of an entry form a variable context, and no entry concludes with a universe.
+
+\begin{example}\label{ex:ctx-env}
+    With named slots, as in \cref{def:tnm}, let $\Gamma$ be the context $(\mathsf{i} : \mathsf{type},\ \mathsf{o} : \mathsf{Type})$ or the context $(\mathsf{i} : \mathsf{type},\ \mathsf{o} : \mathsf{type})$. Both are well formed in $\ToS^\omega$ by \textsc{Type-Ty}; they declare a sort $\mathsf{i}$ of individuals and a sort $\mathsf{o}$ of formulas.
+    \begin{enumerate}
+        \item In both cases $(x : \mathsf{i})$ is a variable context over $\Gamma$, and $(\varphi : [x : \mathsf{i}]\,\mathsf{o})$ is an environment: the metavariable $\varphi$ stands for a formula and binds an individual variable. By \textsc{$\Pi$-Ty}, the entry $[\varphi : [x : \mathsf{i}]\,\mathsf{o}]\,\mathsf{o}$ is well formed; a slot that it declares is a quantifier over individuals.
+        \item If $\mathsf{o}$ is declared in $\mathsf{type}$, then $(X : [x : \mathsf{i}]\,\mathsf{o})$ is a variable context as well: $X$ is a predicate variable, a variable that binds a variable. Hence $(\varphi : [X : [x : \mathsf{i}]\,\mathsf{o}]\,\mathsf{o})$ is an environment, and the entry $[\varphi : [X : [x : \mathsf{i}]\,\mathsf{o}]\,\mathsf{o}]\,\mathsf{o}$ is well formed; a slot that it declares is a quantifier over predicates. If $\mathsf{o}$ is declared in $\mathsf{Type}$, the judgement $\Gamma.(x : \mathsf{i}) \vdash \mathsf{o} : \mathsf{type}$ is not derivable (\cref{sec:tos-admissible}), and neither telescope is of its kind: a metavariable of type $[x : \mathsf{i}]\,\mathsf{o}$ may be assumed, but a variable of that type cannot be bound.
+        \item In neither case is $(X : \mathsf{Type})$ an environment, so \textsc{$\Pi$-Ty} forms no entry with a sort among its hypotheses.
+    \end{enumerate}
+\end{example}
 
 \begin{figure}[tp]
     \centering
     \begin{mathpar}
-        \inferrule*[right=\textsc{$\Pi$-Ty}]{\Gamma.\Theta \vdash C}{\Gamma \vdash [\Theta]C}
+        \inferrule*[right=\textsc{$\Pi$-Ty}]{\Gamma \vdash \Theta\isenv \\ \Gamma.\Theta \vdash C}{\Gamma \vdash [\Theta]C}
         \and
-        \inferrule*[right=\textsc{$\Pi$-TyEq}]{\Gamma \vdash \Theta \equiv \Theta' \\ \Gamma.\Theta \vdash C \equiv C'}{\Gamma \vdash [\Theta]C \equiv [\Theta']C'}
+        {\mprset{fraction={===}}\inferrule*[right=\textsc{$\Pi$-Tm}]{\Gamma \vdash \Theta\isenv \\ \Gamma.\Theta \vdash u : C}{\Gamma \vdash u : [\Theta]C}}
         \\
-        {\mprset{fraction={===}}\inferrule*[right=\textsc{$\Pi$-Tm}]{\Gamma.\Theta \vdash u : C}{\Gamma \vdash u : [\Theta]C}}
+        \inferrule*[right=\textsc{$\Pi$-TyEq}]{\Gamma \vdash \Theta\isenv \\ \Gamma \vdash \Theta'\isenv \\ \Gamma \vdash \Theta \equiv \Theta' \\ \Gamma.\Theta \vdash C \equiv C'}{\Gamma \vdash [\Theta]C \equiv [\Theta']C'}
+        \\
+        \inferrule*[right=\textsc{$\Pi$-TmEq}]{\Gamma \vdash \Theta\isenv \\ \Gamma.\Theta \vdash u \equiv u' : C}{\Gamma \vdash u \equiv u' : [\Theta]C}
+        \\
+        \inferrule*[right=\textsc{Type-Ty}]{\vdash \Gamma}{\Gamma \vdash \mathsf{Type} \\ \Gamma \vdash \mathsf{type}}
+        \\
+        \inferrule*[right=\textsc{Incl-Tm}]{\Gamma \vdash B : \mathsf{type}}{\Gamma \vdash B : \mathsf{Type}}
         \and
-        \inferrule*[right=\textsc{$\Pi$-TmEq}]{\Gamma.\Theta \vdash u \equiv u' : C}{\Gamma \vdash u \equiv u' : [\Theta]C}
+        \inferrule*[right=\textsc{Incl-TmEq}]{\Gamma \vdash B \equiv B' : \mathsf{type}}{\Gamma \vdash B \equiv B' : \mathsf{Type}}
         \\
-        \inferrule*[right=\textsc{Type-Ty}]{\vdash \Gamma}{\Gamma \vdash \mathsf{type}}
+        \inferrule*[right=\textsc{Elem-Ty}]{\Gamma \vdash B : \mathsf{Type}}{\Gamma \vdash B}
         \and
-        \inferrule*[right=\textsc{Elem-Ty}]{\Gamma \vdash B : \mathsf{type}}{\Gamma \vdash B}
+        \inferrule*[right=\textsc{Elem-TyEq}]{\Gamma \vdash B \equiv B' : \mathsf{Type}}{\Gamma \vdash B \equiv B'}
         \\
-        \inferrule*[right=\textsc{Elem-TyEq}]{\Gamma \vdash B \equiv B' : \mathsf{type}}{\Gamma \vdash B \equiv B'}
+        \inferrule*[right=\textsc{Eqn-Ty}]{\Gamma \vdash l : B \\ \Gamma \vdash r : B}{\Gamma \vdash l =_B r}
         \and
-        \inferrule*[right=\textsc{Eqn-Ty}]{\Gamma \vdash l : c \\ \Gamma \vdash r : c}{\Gamma \vdash l =_c r}
+        {\mprset{fraction={===}}\inferrule*[right=\textsc{Eqn-Tm}]{\Gamma \vdash l \equiv r : B}{\Gamma \vdash \star : l =_B r}}
         \\
-        \inferrule*[right=\textsc{Eqn-TyEq}]{\Gamma \vdash c \equiv c' \\ \Gamma \vdash l \equiv l' : c \\ \Gamma \vdash r \equiv r' : c}{\Gamma \vdash (l =_c r) \equiv (l' =_{c'} r')}
-        \\
-        {\mprset{fraction={===}}\inferrule*[right=\textsc{Eqn-Tm}]{\Gamma \vdash l \equiv r : c}{\Gamma \vdash \star : l =_c r}}
+        \inferrule*[right=\textsc{Eqn-TyEq}]{\Gamma \vdash B \equiv B' \\ \Gamma \vdash l \equiv l' : B \\ \Gamma \vdash r \equiv r' : B}{\Gamma \vdash (l =_B r) \equiv (l' =_{B'} r')}
     \end{mathpar}
     \caption{The rules of $\ToS^\omega$.}
     \label{fig:tos}
 \end{figure}
 
-\begin{definition}\label{def:tos}
-    The \emph{theory of signatures} $\ToS^\omega$ is the type theory over $\bE$ with the module of raw types $M$ and the module of raw equations $E$ of \cref{def:hypothetical}, and with the rules of \cref{fig:tos} (a rule drawn with a double line is two rules, read downwards and upwards). Its judgements $\jdg_{\ToS^\omega}$ are thus the raw judgements of $\Raw$ derivable by the rules of \cref{fig:typing,fig:tos} (\cref{prop:lattice}); in the rest of this section, a raw judgement written on its own asserts membership in $\jdg_{\ToS^\omega}$.
-\end{definition}
+\emph{Hypotheses.} A hypothetical judgement is well formed if its hypotheses form an environment and its conclusion is well formed under them (\textsc{$\Pi$-Ty}), and two of them are equal if their hypotheses and their conclusions are (\textsc{$\Pi$-TyEq}). Evidence for a hypothetical judgement is evidence for its conclusion under its hypotheses, and so is equality of evidence (\textsc{$\Pi$-Tm}, \textsc{$\Pi$-TmEq}); these two rules relate judgements about the same raw terms. Binding is thus not a syntactic operation: abstraction and application are identities, and $\beta$ and $\eta$ hold on the nose, which is how the expressions of $\ToS^\omega$ stay $\beta$-normal and $\eta$-long (\cref{rem:normal-forms}). The premise that the hypotheses form an environment is what separates the three levels: by \cref{def:ctx-env}, the hypotheses of an entry of a context are metavariables, the hypotheses of a metavariable are variables, and so are those of a variable. The premise recurs in the rules for equality and for evidence because every typing is closed under presuppositions. Without it, \textsc{Var} would give $\Gamma.(X : \mathsf{Type}) \vdash X : \mathsf{Type}$, then \textsc{$\Pi$-Tm} would give $\Gamma \vdash X : [X : \mathsf{Type}]\,\mathsf{Type}$, and \textsc{Presup-Tm} would make the entry $[X : \mathsf{Type}]\,\mathsf{Type}$, which assumes a sort, well formed.
 
-\subsection{Admissible rules}
-\label{sec:tos-admissible}
+\emph{Conclusions.} The two universes are well formed in every well-formed context (\textsc{Type-Ty}), and a sort of $\mathsf{type}$ is a sort of $\mathsf{Type}$ (\textsc{Incl-Tm}, \textsc{Incl-TmEq}). The conclusion $B$, of being an element of $B$, is well formed if $B$ is a sort (\textsc{Elem-Ty}), and two such conclusions are equal if the two sorts are (\textsc{Elem-TyEq}). An equation is well formed if its two sides are elements of its sort (\textsc{Eqn-Ty}), and two equations are equal if their sorts and their sides are (\textsc{Eqn-TyEq}). Finally, $\star$ is evidence for an equation precisely when its two sides are judgementally equal (\textsc{Eqn-Tm}): read downwards, this is reflexivity, and read upwards, it reflects an equation into a judgemental equality. There are no rules for evidence of a universe or of $B$: $\ToS^\omega$ has no constructors of sorts or of elements, all of which are declared as slots of a context and typed through them (\textsc{App} of \cref{fig:tos-admissible}). In terms of natural models, $\mathsf{Type}$ is a universe and $\mathsf{type}$ a universe included in it, the conclusion $B$ is the decoding of a sort, $l =_B r$ is an extensional identity type, and $[\Theta]\_$ is a dependent product over an environment $\Theta$, with strict $\beta$ and $\eta$. Since no entry of an environment concludes with a universe, the universes occur only as conclusions of the entries of a context: a sort is declared, never assumed. Nor is there an equation between sorts: two sort expressions become equal by congruence (\textsc{Cong-Tm}), when their arguments are equal.
 
-We first record how the extensions $\sigma^{+\Theta}$ of \cref{lem:telescopes}(2) behave in a typing.
+Only \textsc{$\Pi$-Tm} and \textsc{Eqn-Tm} are stated in both directions. The converses of \textsc{$\Pi$-Ty}, \textsc{$\Pi$-TyEq}, \textsc{$\Pi$-TmEq}, \textsc{Elem-Ty}, \textsc{Elem-TyEq}, \textsc{Eqn-Ty} and \textsc{Eqn-TyEq} hold by \cref{prop:inversion} below, because a type is never a hypothesis: a context is extended by types whose well-formedness has been derived, so every derivation of a judgement about an entry $[\Theta]C$, or about two entries, rests on derivations of the corresponding judgements about $\Theta$ and $C$. The two inclusion rules have no converse, since a sort of $\mathsf{Type}$ need not be one of $\mathsf{type}$. Evidence, on the other hand, can be hypothetical. The rule \textsc{Var} of \cref{fig:typing} makes the slot $x$ declared by a slot entry $[\Theta]c$ into evidence $\nu = \eta(x)$ for $[\Theta]c$, and an equational entry into evidence $\star$ for itself, without any derivation over the extended context. The upward directions of \textsc{$\Pi$-Tm} and \textsc{Eqn-Tm} are therefore not inversions but the elimination rules of hypotheses: the first is how a slot is applied (\textsc{App}), the second how an equation is used (\textsc{Hyp}). The converse of \textsc{$\Pi$-TmEq} is again admissible: \textsc{Var} provides evidence but no equalities, and the equalities that equational hypotheses yield, through the upward direction of \textsc{Eqn-Tm}, lie at the empty telescope, where the converse is trivial. Lastly, the well-formedness of contexts and conclusions is presupposed (\textsc{Presup-Ty}, \textsc{Presup-Tm}), so that, for instance, \textsc{$\Pi$-Ty} has no premise $\vdash \Gamma.\Theta$ and \textsc{Eqn-Ty} no premise $\Gamma \vdash B$. The premise $\vdash \Gamma$ of \textsc{Type-Ty} is needed, for without it \textsc{Presup-Ty} would make every raw context well formed. An equation records the sort $B$ of its sides because the judgement $\Gamma \vdash l \equiv r : B$ in \textsc{Eqn-Tm} does.
 
-\begin{lemma}\label{lem:lifting}
-    Let $\jdg$ be a typing on $\Raw$, let $\sigma, \sigma' : \Delta \to \Gamma$, and let $\Theta, \Theta'$ be telescopes over $\Gamma^{\downarrow}$.
-    \begin{enumerate}
-        \item If $\Delta \vdash \sigma : \Gamma$ and $\vdash \Gamma.\Theta$, then $\vdash \Delta.\Theta[\sigma]$ and $\Delta.\Theta[\sigma] \vdash \sigma^{+\Theta} : \Gamma.\Theta$.
-        \item If $\Delta \vdash \sigma \equiv \sigma' : \Gamma$ and $\Gamma \vdash \Theta \equiv \Theta'$, then $\Delta \vdash \Theta[\sigma] \equiv \Theta'[\sigma']$ and $\Delta.\Theta[\sigma] \vdash \sigma^{+\Theta} \equiv \sigma'^{+\Theta'} : \Gamma.\Theta$.
-    \end{enumerate}
-    In (2), $\Theta^{\downarrow} = \Theta'^{\downarrow}$ by \cref{lem:derived-forms}, so $\sigma'^{+\Theta'}$ is also a morphism $\Delta.\Theta[\sigma] \to \Gamma.\Theta$ by \cref{cor:sort-degeneracy}.
-\end{lemma}
-
-\begin{proof}
-    By induction on the length of $\Theta$; for $\Theta = ()$ the claims are the hypotheses, together with $\vdash \Delta \equiv \Delta$, which follows from $\vdash \Delta$ by \textsc{Refl-Ctx}. Let $\Theta = (\Theta_0, A)$ and $\tau \coloneqq \sigma^{+\Theta_0}$. (1) By $\vdash \Gamma.\Theta_0$ and induction, $\vdash \Delta.\Theta_0[\sigma]$ and $\Delta.\Theta_0[\sigma] \vdash \tau : \Gamma.\Theta_0$, so $\Gamma.\Theta_0 \vdash A$ and \textsc{Subst-Ty} give $\Delta.\Theta_0[\sigma] \vdash A[\tau]$, that is, $\vdash \Delta.\Theta[\sigma]$ by \cref{lem:telescopes}(2). The components of $\sigma^{+\Theta} = \langle \tau \circ p_{A[\tau]}, \nu_{A[\tau]} \rangle$ are well formed by \textsc{Wk}, \textsc{Comp} and \textsc{Var}, so $\Delta.\Theta[\sigma] \vdash \sigma^{+\Theta} : \Gamma.\Theta$ by \cref{def:derived-forms}. (2) Let $\Theta' = (\Theta'_0, A')$ and $\tau' \coloneqq \sigma'^{+\Theta'_0}$. By induction, $\Delta \vdash \Theta_0[\sigma] \equiv \Theta'_0[\sigma']$ and $\Delta.\Theta_0[\sigma] \vdash \tau \equiv \tau' : \Gamma.\Theta_0$, and \textsc{Cong-Ty} applied to $\Gamma.\Theta_0 \vdash A \equiv A'$ gives $\Delta.\Theta_0[\sigma] \vdash A[\tau] \equiv A'[\tau']$, so $\Delta \vdash \Theta[\sigma] \equiv \Theta'[\sigma']$. Since $|A[\tau]| = |A'[\tau']|$, the projections $p_{A[\tau]}$ and $p_{A'[\tau']}$ are given by the same morphism of $\Kl(\bE)$, and so are $\nu_{A[\tau]}$ and $\nu_{A'[\tau']}$ (\cref{prop:raw-natural-model}(4)); hence \textsc{Comp-Eq} with \textsc{Refl-Sb}, and \textsc{Refl-Tm}, give the components of $\Delta.\Theta[\sigma] \vdash \sigma^{+\Theta} \equiv \sigma'^{+\Theta'} : \Gamma.\Theta$.
-\end{proof}
-
-\begin{proposition}[Inversion]\label{prop:inversion}
-    The converses of \textup{\textsc{$\Pi$-Ty}}, \textup{\textsc{$\Pi$-TyEq}}, \textup{\textsc{$\Pi$-TmEq}}, \textup{\textsc{Elem-Ty}}, \textup{\textsc{Elem-TyEq}}, \textup{\textsc{Eqn-Ty}} and \textup{\textsc{Eqn-TyEq}} hold in $\ToS^\omega$:
-    \begin{enumerate}
-        \item if $\Gamma \vdash [\Theta]C$, then $\Gamma.\Theta \vdash C$; if $\Gamma \vdash B$, then $\Gamma \vdash B : \mathsf{type}$; and if $\Gamma \vdash l =_c r$, then $\Gamma \vdash l : c$ and $\Gamma \vdash r : c$;
-        \item if $\Gamma \vdash [\Theta]C \equiv [\Theta']C'$, then $\Gamma \vdash \Theta \equiv \Theta'$ and $\Gamma.\Theta \vdash C \equiv C'$; if $\Gamma \vdash B \equiv B'$, then $\Gamma \vdash B \equiv B' : \mathsf{type}$; and if $\Gamma \vdash (l =_c r) \equiv (l' =_{c'} r')$, then $\Gamma \vdash c \equiv c'$, $\Gamma \vdash l \equiv l' : c$ and $\Gamma \vdash r \equiv r' : c$;
-        \item if $\Gamma \vdash u \equiv u' : [\Theta]C$, then $\Gamma.\Theta \vdash u \equiv u' : C$.
-    \end{enumerate}
-\end{proposition}
-
-\begin{proof}
-    Write $\jdg \coloneqq \jdg_{\ToS^\omega}$. A conclusion $C$ is \emph{invertible} over a raw context $\Delta$ if $C = \mathsf{type}$; or $C = B$ and $\Delta \vdash B : \mathsf{type}$; or $C = (l =_c r)$, $\Delta \vdash l : c$, $\Delta \vdash r : c$, and $c$ is invertible over $\Delta$. By recursion on entries, an entry $[\Theta]C$ over $\Gamma^{\downarrow}$ is \emph{invertible} over $\Gamma$ if every entry $\Theta_i$ of $\Theta$ is invertible over $\Gamma.\Theta_{<i}$, $\Gamma.\Theta \vdash C$, and $C$ is invertible over $\Gamma.\Theta$; a raw context is invertible if each of its entries is invertible over the preceding ones, so that $\Gamma.[\Theta]C$ is invertible iff $\Gamma.\Theta.C$ is. Two entries $[\Theta]C$ and $[\Theta']C'$ over $\Gamma^{\downarrow}$ are \emph{invertibly equal} if $\Gamma \vdash \Theta \equiv \Theta'$ and $\Gamma.\Theta \vdash C \equiv C'$, and moreover $\Gamma.\Theta \vdash B \equiv B' : \mathsf{type}$ if $C = B$ and $C' = B'$, and $\Gamma.\Theta \vdash c \equiv c'$, $\Gamma.\Theta \vdash l \equiv l' : c$ and $\Gamma.\Theta \vdash r \equiv r' : c$ if $C = (l =_c r)$ and $C' = (l' =_{c'} r')$. Let $\jdg^* \subseteq \jdg$ consist of the judgements $\Gamma \vdash A$ and $\Gamma \vdash u : A$ of $\jdg$ with $\Gamma.A$ invertible; the $\Gamma \vdash A \equiv A'$ of $\jdg$ with $\Gamma.A$ and $\Gamma.A'$ invertible and $A, A'$ invertibly equal; and the $\Gamma \vdash u \equiv u' : [\Theta]C$ of $\jdg$ with $\Gamma.[\Theta]C$ invertible and $\Gamma.\Theta \vdash u \equiv u' : C$. If $\jdg^*$ is a typing closed under \cref{fig:tos}, then $\jdg^* = \jdg$ by minimality, and (1)--(3) are part of the definition of $\jdg^*$. We use two facts about $\jdg$.
-
-    (i) \emph{Stability.} Let $\Delta \vdash \sigma : \Gamma$. If $A = [\Theta]C$ is invertible over $\Gamma$, then $A[\sigma]$ is invertible over $\Delta$. Indeed, $\vdash \Gamma.\Theta$ by \textsc{Presup-Ty}, so the extensions $\sigma^{+\Theta_{<i}}$ and $\sigma^{+\Theta}$ are well formed by \cref{lem:lifting}(1); by induction on entries, the $i$-th entry $\Theta_i[\sigma^{+\Theta_{<i}}]$ of $\Theta[\sigma]$ is invertible over $\Delta.\Theta[\sigma]_{<i}$, and \textsc{Subst-Ty} and \textsc{Subst-Tm} along $\sigma^{+\Theta}$ give $\Delta.\Theta[\sigma] \vdash C[\sigma^{+\Theta}]$ and the invertibility of $C[\sigma^{+\Theta}]$, so that $A[\sigma] = [\Theta[\sigma]]\,C[\sigma^{+\Theta}]$ is invertible. Likewise, if $\Delta \vdash \sigma \equiv \sigma' : \Gamma$ and $A, A'$ are invertibly equal over $\Gamma$, then $A[\sigma], A'[\sigma']$ are invertibly equal over $\Delta$, by \cref{lem:lifting}(2) and \textsc{Cong-Ty} and \textsc{Cong-Tm} along $\sigma^{+\Theta} \equiv \sigma'^{+\Theta'}$; and $\Gamma.\Theta \vdash u \equiv u' : C$ gives $\Delta.\Theta[\sigma] \vdash u[\sigma] \equiv u'[\sigma'] : C[\sigma^{+\Theta}]$, by \textsc{Cong-Tm} along $\sigma^{+\Theta} \equiv \sigma'^{+\Theta}$ and \cref{lem:telescopes}(3).
-
-    (ii) \emph{Context conversion.} If $\vdash \Gamma \equiv \Gamma'$, an entry invertible over $\Gamma$ is invertible over $\Gamma'$, by (i) along the canonical isomorphism $\iota : \Gamma' \to \Gamma$, which is well formed by \textsc{Id-CtxEq} and satisfies $A[\iota] = A$ by \cref{cor:sort-degeneracy}.
-
-    We now check the rules of \cref{fig:typing,fig:tos}: whenever their premises lie in $\jdg^*$, their conclusion, which lies in $\jdg$, satisfies the conditions of $\jdg^*$. A premise that is a derived form lies in $\jdg^*$ conjunct by conjunct; in particular, $\Delta \vdash \sigma : \Gamma$ and $\Delta \vdash \sigma \equiv \sigma' : \Gamma$ contain $\vdash \Delta$, so $\Delta$ is then invertible.
-
-    \emph{Presuppositions.} The conditions on the conclusions of \textsc{Presup-Ty}, \textsc{Presup-Tm}, \textsc{Presup-TyEq} and \textsc{Presup-TmEq} are among those on their premises, prefixes of invertible contexts being invertible.
-
-    \emph{Substitution.} In \textsc{Subst-Ty}, \textsc{Subst-Tm}, \textsc{Cong-Ty} and \textsc{Cong-Tm}, the context $\Delta$ is invertible, and (i) applies along $\sigma$ and $\sigma'$, which are well formed by \textsc{Presup-SbEq} and \textsc{Sym-Sb}. In \textsc{Wk} and \textsc{Var}, the context $\Gamma.A$ is invertible, and (i) applies along the projections $\Gamma.A \to \Gamma_{<i}$, which are well formed by \textsc{Wk} and \textsc{Comp}, to the entries of $\Gamma$ and to $A$.
-
-    \emph{Equivalence and conversion.} Let $A = [\Theta]C$, $A' = [\Theta']C'$ and $A'' = [\Theta'']C''$. For \textsc{Refl-Ty}, $A$ and $A$ are invertibly equal by \textsc{Refl-Ctx}, \textsc{Refl-Ty} and \textsc{Refl-Tm}. For \textsc{Sym-Ty} and \textsc{Trans-Ty}, we get $\Gamma \vdash \Theta' \equiv \Theta$ and $\Gamma \vdash \Theta \equiv \Theta''$ by \textsc{Sym-Ctx} and \textsc{Trans-Ctx}, and the remaining conditions by \textsc{Sym-Ty}, \textsc{Trans-Ty}, \textsc{Sym-Tm} and \textsc{Trans-Tm} over $\Gamma.\Theta$, after transferring judgements between $\Gamma.\Theta$, $\Gamma.\Theta'$ and $\Gamma.\Theta''$ by the \textsc{CtxConv} rules of \cref{fig:admissible}, and, for equations, judgements at $c'$ to judgements at $c$ by \textsc{Conv-TmEq}. For \textsc{Refl-Tm}, the upward direction of \textsc{$\Pi$-Tm} turns $\Gamma \vdash u : [\Theta]C$ into $\Gamma.\Theta \vdash u : C$, to which \textsc{Refl-Tm} applies; \textsc{Sym-Tm} and \textsc{Trans-Tm} are applied over $\Gamma.\Theta$. For \textsc{Conv-TmEq}, the context $\Gamma.A'$ is invertible by the condition on $\Gamma \vdash A \equiv A'$, and $\Gamma.\Theta \vdash u \equiv u' : C$ and $\Gamma.\Theta \vdash C \equiv C'$ give $\Gamma.\Theta' \vdash u \equiv u' : C'$ by \textsc{Conv-TmEq} and \textsc{CtxConv-TmEq} along $\Gamma \vdash \Theta \equiv \Theta'$.
-
-    \emph{Hypotheses.} For \textsc{$\Pi$-Ty} and both directions of \textsc{$\Pi$-Tm}, the conditions on the premise and on the conclusion both say that $\Gamma.\Theta.C$ is invertible. For \textsc{$\Pi$-TmEq}, the conditions on the conclusion are the invertibility of $\Gamma.\Theta.C$, which is part of the condition on the premise, and the premise itself. For \textsc{$\Pi$-TyEq}, the conditions on the conclusion follow from those on the premises, except the invertibility of $\Gamma.[\Theta']C'$. For this, the conjunct $\Gamma.\Theta_{<i} \vdash \Theta_i \equiv \Theta'_i$ of $\Gamma \vdash \Theta \equiv \Theta'$ makes $\Theta'_i$ invertible over $\Gamma.\Theta_{<i}$, hence over $\Gamma.\Theta'_{<i}$ by (ii); and $\Gamma.\Theta \vdash C'$, by \textsc{Sym-Ty} and \textsc{Presup-TyEq}, and the invertibility of $C'$ over $\Gamma.\Theta$, part of the condition on $\Gamma.\Theta \vdash C \equiv C'$, transfer to $\Gamma.\Theta'$ by \textsc{CtxConv-Ty} and (ii).
-
-    \emph{Conclusions.} For \textsc{Type-Ty}, \textsc{Elem-Ty} and \textsc{Eqn-Ty}, the conditions are the premises, together with, for \textsc{Eqn-Ty}, the invertibility of $c$, which holds since $\Gamma.c$, the context of the premise $\Gamma \vdash l : c$, is invertible. For \textsc{Elem-TyEq} and \textsc{Eqn-TyEq}, the equality conditions are the premises, and it remains to see that $\Gamma.B$ and $\Gamma.B'$, resp.\ $\Gamma.(l =_c r)$ and $\Gamma.(l' =_{c'} r')$, are invertible. Here $\Gamma \vdash B : \mathsf{type}$ and $\Gamma \vdash B' : \mathsf{type}$, resp.\ $\Gamma \vdash l : c$, $\Gamma \vdash r : c$, $\Gamma \vdash l' : c'$ and $\Gamma \vdash r' : c'$, follow from the premises by \textsc{Sym-Tm}, \textsc{Presup-TmEq} and \textsc{Conv-Tm}; the invertibility of $c$ and $c'$ is part of the condition on $\Gamma \vdash c \equiv c'$; and the entries are well formed by \textsc{Elem-Ty}, resp.\ \textsc{Eqn-Ty}. For the downward direction of \textsc{Eqn-Tm}, $\Gamma \vdash l : c$ and $\Gamma \vdash r : c$ follow by \textsc{Presup-TmEq} and \textsc{Sym-Tm}, hence $\Gamma \vdash l =_c r$ by \textsc{Eqn-Ty}, and $c$ is invertible by the condition on the premise. For its upward direction, the condition is the invertibility of $\Gamma.c$, which follows from that of $l =_c r$ over $\Gamma$, with $\Gamma \vdash c$ by \textsc{Presup-Tm}.
-\end{proof}
-
-The familiar rules of a logical framework are admissible. For a raw context $\Gamma = (A_1, \ldots, A_n)$, the entry $A_i$ \emph{weakened to} $\Gamma$ is $A_i[\pi]$ for the projection $\pi : \Gamma \to \Gamma_{<i}$. If $A_i$ is a slot entry, we write $x : A_i[\pi] \in \Gamma$; if it is an equational entry, we write $A_i[\pi] \in \Gamma$.
-
-\begin{figure}[tp]
-    \centering
-    \begin{mathpar}
-        \inferrule*[right=\textsc{App}]{x : [\Theta]c \in \Gamma \\ \Gamma \vdash t : \Theta}{\Gamma \vdash x(t) : c[t]}
-        \and
-        \inferrule*[right=\textsc{App-Eq}]{x : [\Theta]c \in \Gamma \\ \Gamma \vdash t \equiv t' : \Theta}{\Gamma \vdash x(t) \equiv x(t') : c[t]}
-        \\
-        \inferrule*[right=\textsc{Hyp}]{[\Psi](l =_c r) \in \Gamma \\ \Gamma \vdash t : \Psi}{\Gamma \vdash l[t] \equiv r[t] : c[t]}
-        \and
-        \inferrule*[right=\textsc{Conv-Elem}]{\Gamma \vdash u : B \\ \Gamma \vdash B \equiv B' : \mathsf{type}}{\Gamma \vdash u : B'}
-        \\
-        \inferrule*[right=\textsc{Inst}]{\Gamma \vdash u : [\Theta]C \\ \Gamma \vdash t : \Theta}{\Gamma \vdash u[t] : C[t]}
-        \and
-        \inferrule*[right=\textsc{Inst-Eq}]{\Gamma \vdash u \equiv u' : [\Theta]C \\ \Gamma \vdash t \equiv t' : \Theta}{\Gamma \vdash u[t] \equiv u'[t'] : C[t]}
-    \end{mathpar}
-    \caption{Admissible rules of $\ToS^\omega$.}
-    \label{fig:tos-admissible}
-\end{figure}
-
-\begin{proposition}\label{prop:tos-admissible}
-    The judgements of $\ToS^\omega$ are closed under the rules of \cref{fig:tos-admissible}. Moreover, if $\vdash \Gamma$, then $\Gamma \vdash \eta(x) : A$ for every $x : A \in \Gamma$, and $\Gamma \vdash \star : A$ for every equational $A \in \Gamma$. Consequently, if $\vdash \Gamma$, then $\Gamma.\Theta \vdash \eta(x) : c$ for every $x : [\Theta]c \in \Gamma$: a slot, applied to the variables of its hypotheses, is evidence for its conclusion.
-\end{proposition}
-
-\begin{proof}
-    For the second claim, let $A_i$ be the entry of $\Gamma$ in question and $\pi' : \Gamma \to \Gamma_{<i}.A_i$ the projection, which is well formed by \textsc{Wk} and \textsc{Comp}. \textsc{Var} gives $\Gamma_{<i}.A_i \vdash \nu_{A_i} : A_i[p_{A_i}]$, and \textsc{Subst-Tm} along $\pi'$ gives $\Gamma \vdash \nu_{A_i}[\pi'] : A_i[\pi]$, as $p_{A_i} \circ \pi' = \pi$. If $A_i$ is equational, then $\nu_{A_i}[\pi'] = \star$. Otherwise $\nu_{A_i} = \eta(y)$ for the last slot $y$ of $(\Gamma_{<i}.A_i)^{\downarrow}$, and $\pi'$ is given by $\eta \circ J_S(\iota)$ for the inclusion $\iota$ of $(\Gamma_{<i}.A_i)^{\downarrow}$ into $\Gamma^{\downarrow}$ (\cref{lem:telescopes}(1)), so $\nu_{A_i}[\pi'] = \eta(\iota y) = \eta(x)$ by the unit law $f^\sharp \circ \eta = f$. The last claim follows from the second by the upward direction of \textsc{$\Pi$-Tm}.
-
-    In \textsc{App}, \textsc{App-Eq} and \textsc{Hyp}, $\vdash \Gamma$ is part of the premise $\Gamma \vdash t : \Theta$, resp.\ $\Gamma \vdash t \equiv t' : \Theta$ or $\Gamma \vdash t : \Psi$. \textsc{App}: by the last claim, $\Gamma.\Theta \vdash \eta(x) : c$, and \textsc{Subst-Tm} along $\langle \id, t \rangle$ gives $\Gamma \vdash \eta(x)[t] : c[t]$, where $\eta(x)[t] = \eta(x)[\langle \eta, t \rangle] = x(t)$ by \cref{lem:instantiation}. \textsc{App-Eq}: likewise, with \textsc{Refl-Tm} and \textsc{Cong-Tm} along $\langle \id, t \rangle \equiv \langle \id, t' \rangle$ in place of \textsc{Subst-Tm}. \textsc{Hyp}: by the second claim and the upward directions of \textsc{$\Pi$-Tm} and \textsc{Eqn-Tm}, $\Gamma.\Psi \vdash l \equiv r : c$, and \textsc{Cong-Tm} along $\langle \id, t \rangle$, with \textsc{Refl-Sb}, gives the conclusion. \textsc{Conv-Elem}: \textsc{Elem-TyEq} and \textsc{Conv-Tm}. \textsc{Inst} and \textsc{Inst-Eq}: the upward direction of \textsc{$\Pi$-Tm}, resp.\ \cref{prop:inversion}(3), followed by \textsc{Subst-Tm}, resp.\ \textsc{Cong-Tm}, along $\langle \id, t \rangle$.
-\end{proof}
-
-\begin{remark}\label{rem:app}
-    Let $x : [\Theta]c \in \Gamma$ with $\Theta = (A_1, \ldots, A_n)$, and let $t \in \Args(\Gamma^{\downarrow}, \Theta^{\downarrow})$. For each $i$, write $t_{<i} \in \Args(\Gamma^{\downarrow}, \Theta_{<i}^{\downarrow})$ for the restriction of $t$ to the slots declared by $\Theta_{<i} \coloneqq (A_1, \ldots, A_{i-1})$, and, if $A_i$ is a slot entry, $t_i \in \widetilde{\bE}(\Gamma^{\downarrow})_{|A_i|}$ for the value of $t$ at the slot that $A_i$ declares, the $i$-th argument of $x$. The component of $\langle \id, t \rangle : \Gamma \to \Gamma.\Theta$ at $A_i$ is $t_i$ for a slot entry, by the unit law, and $\star$ for an equational one. So by \cref{def:derived-forms}, the premise $\Gamma \vdash t : \Theta$ of \textsc{App} holds iff $\vdash \Gamma.\Theta$ and, for every $i$,
-    \begin{itemize}
-        \item $\Gamma \vdash t_i : A_i[t_{<i}]$ if $A_i$ is a slot entry: the argument is evidence for the declaration of its slot, with the preceding arguments substituted; for $A_i = [\Phi_i]d_i$, this says by \textsc{$\Pi$-Tm} that $t_i$ is evidence for $d_i$ under the hypotheses $\Phi_i$, both instantiated by $t_{<i}$;
-        \item $\Gamma \vdash \star : A_i[t_{<i}]$ if $A_i$ is an equational entry: by \textsc{$\Pi$-Tm} and \textsc{Eqn-Tm}, the equational premise $A_i$ holds for the preceding arguments.
-    \end{itemize}
-    In particular, a slot can only be applied to arguments that satisfy its equational premises. The conclusion $\Gamma \vdash x(t) : c[t]$ then says that the application is evidence for the declared conclusion of $x$, with all arguments substituted. \textsc{App} is the special case of \textsc{Inst} for the evidence $\eta(x)$ that the slot provides, and \textsc{Inst} is the $\beta$-rule of $[\Theta]\_$: instantiating evidence $u$ for $[\Theta]C$ by $t$ is substituting $t$ into $u$.
+\begin{remark}\label{rem:uemura-rules}
+    In Uemura's framework the three levels are three kinds of declaration~\cite[Defs.~4.3.3--4.3.5]{Uemura2021}: a context is a list of variables $x : A$ with $A$ a representable type, an environment a list of metavariables $X : \Gamma \to K$ with $\Gamma$ a context, and a theory a list of symbols $S : \Phi \Rightarrow c$ with $\Phi$ an environment. There is accordingly a rule of application at each level: a symbol is applied to an instantiation of its environment, a metavariable to a substitution of its context, and a variable to nothing~\cite[\S4.3.3]{Uemura2021}. In $\ToS^\omega$ there is one kind of declaration, the entry, at every depth. The levels are told apart by the two forms of \cref{def:ctx-env}, which are judgements and not conditions on raw syntax because the membership of a sort in $\mathsf{type}$ is one; the three rules of application are the one admissible rule \textsc{App} of \cref{fig:tos-admissible}; and instantiation and substitution are the one substitution of \cref{ch:raw-syntax}. Two further differences are these. Uemura's contexts and environments may contain hypotheses and assumptions of propositions, of which $\ToS^\omega$ has only equations, in environments. And his theory is a parameter of his judgements, whereas a signature of $\ToS^\omega$ is a context of it; this is why $\ToS^\omega$ has the judgement $\Gamma \vdash B : \mathsf{Type}$, which his framework does not need~\cite[Rem.~4.3.9]{Uemura2021}.
 \end{remark}
+
+\begin{definition}\label{def:tos}
+    The \emph{theory of signatures} $\ToS^\omega$ is the type theory over $\widetilde{\bE}$ with the module of raw types $M$ and the module of raw equations $E$ of \cref{def:hypothetical}, and with the rules of \cref{fig:tos}. A rule drawn there with a double line is two rules: the one drawn, and the one obtained from it by exchanging its conclusion with its last premise; and \textsc{Type-Ty} is one rule for each of its two conclusions. The judgements $\jdg_{\ToS^\omega}$ of $\ToS^\omega$ are thus the raw judgements of $\Raw$ derivable by the rules of \cref{fig:typing,fig:tos} (\cref{prop:lattice}); in the rest of this section, a raw judgement written on its own asserts membership in $\jdg_{\ToS^\omega}$.
+\end{definition}
