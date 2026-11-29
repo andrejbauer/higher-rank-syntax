@@ -69,12 +69,12 @@ carries out by hand (his §4.8.2).
 | In a model, variable and metavariable types are separate sorts of types, not predicates (was D4) | 2026-11-27 |
 | Variables do not stand for equations: no equational entries in variable contexts, "for now" | 2026-11-28 |
 | No proposition symbols: equations only; a (representable) proposition is presented as a sort in `Type` (`type`) with the equation `p = q` (was D7; proposed 2026-11-29, the user answered "Cool.") | 2026-11-29 |
+| Step D contains only the head form of generation ("Let's do just the head form. But find a nice way to phrase it."); the full form is added only if Chapter 4 needs it (was D3) | 2026-11-29 |
 
 ### 2.2 Open, to be settled at the step where each matters
 
 | # | Decision | Needed at | Default if nothing is said |
 |---|---|---|---|
-| D3 | Generation (§4.5, P3): the full statement now, or only its head form now and the full statement when Chapter 4 needs it | step D | asked on 2026-11-29; recommended: head form now |
 | D5 | Name for a CwR whose representable maps are closed under pushforward | step F1 | "Π-closed" |
 | D6 | Name of the class of theories | step F2 | "theory of order n" |
 | D8 | Infinite signatures, needed only for the countable form of Theorem 3 | step F6 | chains of finite signatures |
@@ -177,9 +177,78 @@ default, every model of every theory would need contexts restricted by equations
 
 Also: Chapter 1 writes "meta-variable", Chapter 2 "metavariable".
 
-**Step D. Admissible rules.** New §2.4.3: lifting restored unchanged, the lemma on contexts and
-environments, inversion restated and reproved, the admissible rules and the remark on application
-restored with small changes (§4.5). Decision D3.
+**Step D. Admissible rules. Done on 2026-11-29** ("Go.", with the decisions: wording of the
+head form yes; facts for later stated now; the pending edits of §2.4.2 ok; one sentence on
+equations now; lifting verbatim). New §2.4.3 at the end of `chapters/well-formed-syntax.tex`
+(lines 1085–1217), compiled in a scratch copy first (0 errors, no overfull boxes, no undefined
+references, 67 pages). Contents and numbers in the build:
+
+- Lemma 2.75 `lem:lifting` (Lifting): statement and proof restored from the commit, with the
+  title added and `Kl(𝔼)` in the proof changed to the monad of kinded expressions.
+- Lemma 2.76 `lem:ctx-env` (new): ctx ⟹ env ⟹ `⊢ Γ.Θ`; stability under substitution;
+  concatenation. The domain of the substitution is written Ξ there.
+- Proposition 2.77 `prop:inversion`: restated with the environment in (1), the environments and
+  the forms of equal conclusions in (2), and the sentence that the universes are never equal;
+  proof adapted as recorded in §4.5.
+- Corollary 2.78 `cor:entries` (new): the well-formed entries, and with it the well-formed
+  contexts.
+- Figure 2.4 `fig:tos-admissible`, Proposition 2.79 `prop:tos-admissible`: restored; Hyp at a
+  sort expression `B`, Conv-Elem with the premise at `Type`; the upward Π-Tm in the proof takes
+  its environment premise from inversion.
+- Remark 2.80 `rem:app`: restored, one clause added on the environment premise.
+- Proposition 2.81 `prop:sorts-of-type` (new): "A sort of `type` is declared in `type`: if
+  `Γ ⊢ S(t) : type`, then `S : [Θ]type ∈ Γ`", proved by minimality (the head of `S(t)[σ]` is the
+  head of `σ(S)`), followed by the gloss "a sort whose head is declared in `Type` is not a sort
+  of `type`, whatever its arguments, and Incl-Tm has no converse" and the consequence for
+  variable contexts. The full generation statement (P3) is not in the text.
+
+Changes of 2026-11-29 after the user read the section ("Do it."): (1) inversion is stated with
+inference rules, the seven rules read upwards with all judgements below a line as conclusions,
+in three parts (well-formedness of types, equality of types, equality of terms), and the clause
+on the forms of equal conclusions is replaced by "the judgement `Γ ⊢ Type ≡ type` is not
+derivable, in any context Γ" (the clause had no other content: conclusions of different forms
+have different shapes and are not comparable); the proof reads this off the definition of
+invertibly equal entries, and the Conv-TmEq case of `prop:sorts-of-type` cites it; (2) the
+convention sentence of `def:hypothetical` now also fixes `B, B′` for sort expressions; (3)
+`lem:lifting` moved, statement and proof unchanged, to the end of §2.4.1 after the notation
+blocks, introduced by "Finally, we record how…"; §2.4.3 now opens with `lem:ctx-env`. Numbers
+now: Lemma 2.71 lifting, Definition 2.72 `def:ctx-env`, Example 2.73 `ex:ctx-env`, Remark 2.74
+`rem:uemura-rules`, Definition 2.75 `def:tos`; 2.76–2.81 as above. Explained to the user: `≡`
+between types is a judgement form of every typing and `Type ≡ type` is a raw judgement (same
+shape), whereas what was removed are conclusions equating sorts; `c` ranges over non-equational
+conclusions and `C` over all (stated in `def:hypothetical`); `prop:sorts-of-type` carries the
+two non-derivability claims (`ex:ctx-env`(2), no converse of the inclusion rules).
+
+Verification (the user: "Verify the proofs and correct them if needed", 2026-11-29). My own
+recheck found no error. An independent referee pass over lifting, `cor:entries`,
+`prop:tos-admissible`, `rem:app` and `prop:sorts-of-type` found no error either (it confirmed
+the Subst-Tm case against `def:action`, and that the rules treated in the proof of
+`prop:sorts-of-type` are exactly those that can conclude at `[Θ]type`) and ten points of
+justification or wording. Corrected in the text: the lifts are cited from
+`def:telescope-operations`(2) and called lifts; `x : A ∈ Γ` says that `x` is the slot the entry
+declares; Id added where the projection may be the identity; Inst-Eq uses Cong-Tm along an
+equality of substitutions; in `rem:app`, "the argument of x at that slot" for "the i-th
+argument", Id for the components at the entries of Γ, and "App applies a slot only to arguments
+that satisfy its equational premises" for "a slot can only be applied to…" (the old wording read
+as the generation statement, which is not proved); the statement of `prop:sorts-of-type` writes
+Ψ for the telescope of `S`; the paragraph after it justifies its two consequences (`o` of
+`ex:ctx-env` for the failure of the converse of Incl-Tm; the argument for variable contexts).
+Left as it is: the proof of lifting, verbatim at the user's wish (the referee listed routine
+steps it does not spell out); the letter `S` for a sort slot although `S` is also the set of
+shapes in `J_S`. Reported to the user, not edited, in their own text: line 127 stray words; line
+914 the codomain of `p_{(Θ,A)}`; line 528 `Ty(Γ) = M(Γ↓)` without `⊔ E`; `J_S`, `Set^S` and `𝔸`
+where the kinded versions are meant (lines 825, 855–862); garbled sentences at lines 795 and 894;
+typos at lines 982–990; `def:derived-forms` does not say that a form fails where no rule applies.
+The second referee pass, over `lem:ctx-env` and the proof of inversion, was still running when
+this was written.
+
+Edits of §2.4.2 made with the step: "goes beyond it" for "departs from it"; one sentence after
+the paragraph that follows `def:ctx-env`, on equations being assumed but not bound (Uemura, Defs.
+4.2.10 and 4.3.3); `ex:ctx-env` and the sentence on the inclusion rules cite
+`prop:sorts-of-type`; `rem:uemura-rules` now lists three further differences (proposition
+symbols, Def. 4.2.5, presented here as sorts with at most one element; the theory as a parameter;
+infinitely many symbols, Def. 4.5.10). No example was added: on the user's hint `ex:ctx-env`
+suffices for Chapter 2, and the W-eliminator and the logic of order n open Chapter 4.
 
 **Step E. Chapter 3.** Restored from the commit section by section, each with the changes of
 §5.3: the definition of a model, the theory of models, the syntax as a model, minimality, the
@@ -811,8 +880,8 @@ framework.
 
 | # | Statement | Mark | Remark |
 |---|---|---|---|
-| 1 | L2, P1, P2 | adapts | step D; expected routine |
-| 2 | P3, generation for terms | sketch | new; the delicate case is substitution |
+| 1 | L2, P1, P2 | done | step D, 2026-11-29: Lemma 2.76, Proposition 2.77, Corollary 2.78, Proposition 2.79 |
+| 2 | P3, generation for terms | head form done; full form sketch | head form is Proposition 2.81; the full form (a typed counterpart of `lem:substitution`) only if Chapter 4 needs it |
 | 3 | Theorem 0 | adapts | step E; long but mechanical |
 | 4 | Proposition 6.2, 6.3 | sketch | step F2 |
 | 5 | The model 𝐄(𝒞) | sketch | strictness through Hofmann's splitting |
@@ -834,9 +903,10 @@ on it.
 |---|---|
 | `sec:tos-raw`, `def:kinds` … `prop:tos-raw` | in the text; `def:hypothetical` and `def:entry-action` to be edited |
 | `sec:tos-rules`, `fig:tos`, `def:tos` | cut; rewritten at step C |
-| `lem:lifting` | cut; restored unchanged |
-| `prop:inversion` | cut; restated, proof adapted |
-| `fig:tos-admissible`, `prop:tos-admissible`, `rem:app` | cut; restored with small changes |
+| `lem:lifting` | restored at step D |
+| `prop:inversion` | restated at step D, proof adapted |
+| `fig:tos-admissible`, `prop:tos-admissible`, `rem:app` | restored at step D with small changes |
+| `lem:ctx-env`, `cor:entries`, `prop:sorts-of-type` | new at step D |
 | Chapter 3, all labels | cut; restored with the changes of §5.3 |
 | `def:signature`, `ex:lambda` | cut; restored, with `tm : type` in the example |
 | `def:contextual-slice` … `lem:signature-morphisms` | cut; restored |
