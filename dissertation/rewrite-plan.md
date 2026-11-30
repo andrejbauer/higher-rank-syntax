@@ -376,6 +376,41 @@ is not restored. New sections, one per sub-step:
 - F6 reduction to second order (§6.6);
 - F7 limits of the framework (§6.7).
 
+*First part of step F done 2026-11-30* (the user: "Cool. Write it up."; the session switched from
+Fable to Opus midway). `chapters/theories.tex` now has 327 lines, 14 pages; scratch build 0
+errors, 0 overfull, 0 undefined (with the two new bib entries added in the scratch copy only).
+
+- §4.1 `sec:hogats`: `def:hogat` (a HOGAT is a raw context Σ with ⊢ Σ), `def:rank` (rank of an
+  entry by recursion on hypotheses, equational ones included; order n = rank ≤ n), remark on
+  counting (order 1 = GATs without sort equations but with equational premises; order 2 =
+  SOGATs; n-th order logic has order n + 1), notation convention, examples
+  `ex:categories` (1), `ex:dtt`, `ex:fol` (2), `ex:hol` (3 and n + 1), `ex:funsplit`,
+  `ex:w-types`, `ex:ge-rules`, `ex:lambda-mu`, `ex:handlers` (3), `rem:non-examples`.
+- §4.2 `sec:cwr`: recollection, all cited and checked in the thesis text: `def:cwr` (3.2.1, 3.2.3),
+  DFib_S (3.2.2, 3.1.12), `def:pi-closed` (D5), Rem. 3.2.11, 3.2.12, Gratzer–Sterling,
+  `def:tt-model` (3.2.4, 3.2.5), `thm:uemura-initial` (5.4.2, 5.4.4), his Cl(T) (4.8.1, 4.8.3, 4.8.4).
+- §4.3 `sec:semantics`: telescopes in a model of ToS^ω (notation paragraph: reindexing, lifts,
+  tuples of terms, iterated Π_Δ, lam_Δ, app_Δ), `def:cl` (Cl(Σ) = environments over Σ in Syn,
+  morphisms over Σ; representable = iso to projections of contexts), `lem:telescope-pullback`,
+  `lem:pushforward` (pushforward telescope Π_ΔΨ with ev; currying bijection, natural),
+  `prop:cl-cwr` (Proposition A, full proof: terminal, pullbacks of projections, products,
+  equalisers via Id and canonical forms of metavariable types of Syn, every map ≅ projection of an
+  environment by the graph argument, pushforwards; identities and composition),
+  `prop:cl-pi-closed` (Proposition B), `def:hogat-model`, `thm:hogat-initial` (Uemura's initial
+  model for Cl(Σ): base = environments ≅ contexts over Σ), `rem:hogat-models`.
+- Checked by me only (user: "no referee, but double-check yourself"). Points checked: pullbacks
+  in Syn of maps over Σ are pullbacks in Cl(Σ); equalisers with dependent components (types of
+  a_j[e] and b_j[e] agree because a_{<j}[e] = b_{<j}[e]); Π_Δ(Id) entries have unique terms;
+  naturality of the currying bijection; base case of the pushforward recursion.
+- The auxiliary items of Chapter 3 that the old Chapter 4 cited are not used: §4.3 defines the
+  telescope notation it needs in one paragraph and proves the pullback lemma itself.
+- New citations, entries given to the user in chat (not in references.bib): `Abel2001`,
+  `PlotkinPretnar2013` (the latter from memory). Other citations already in the bib:
+  NordstromPeterssonSmith1990 (§7.2 funsplit, quoted; Ch. 15 W-types), SchroederHeister1984,
+  Cartmell1986, GratzerSterling2021, KaposiXie2024, Uemura2021.
+- Not yet written (next parts of step F): the universal property of Cl(Σ) (old Theorem 1), the
+  concrete description of models, conservativity over SOGATs, reduction to second order, limits.
+
 ---
 
 ## 4. Chapter 2, §2.4: the framework
