@@ -13,3 +13,280 @@
 \providecommand{\TNM}{\mathbb{T}_{\mathsf{NM}}}
 \providecommand{\TToS}{\mathbb{T}_{\ToS^\omega}}
 \providecommand{\Env}{\mathsf{Env}}
+\providecommand{\Tyv}{\Ty_{\mathsf{v}}}
+\providecommand{\Tym}{\Ty_{\mathsf{m}}}
+\providecommand{\Uv}{\Univ_{\mathsf{v}}}
+\providecommand{\Um}{\Univ_{\mathsf{m}}}
+\providecommand{\TmEl}{\Tm_{\El}}
+\providecommand{\isV}{\mathsf{V}}
+\providecommand{\isM}{\mathsf{M}}
+\providecommand{\Pm}{P_{\mathsf{m}}}
+\providecommand{\Pv}{P_{\mathsf{v}}}
+\providecommand{\isctx}{\ \mathsf{ctx}}
+\providecommand{\isenv}{\ \mathsf{env}}
+
+Throughout this chapter, $\Raw$ is the raw natural model of $\ToS^\omega$ (\cref{prop:tos-raw}), $\jdg \coloneqq \jdg_{\ToS^\omega}$ its judgements (\cref{def:tos}), $\cat{W} \coloneqq \cat{W}_\jdg$ its well-formed syntax, and $\Syn \coloneqq \Syn_{\ToS^\omega}$ its syntax (\cref{def:type-theory}), with quotient map $[\_] : \cat{W} \to \Syn$. We define the models of $\ToS^\omega$, show that $\Syn$ is one, and prove that it is the initial one. The rules of \cref{fig:tos} are the structure of a model read as closure conditions, so that $\Syn$ is a model by construction; the content of initiality is the interpretation of raw syntax in an arbitrary model, which is Streicher's method~\cite{Streicher1991} carried out once for all ranks. A model of $\ToS^\omega$ is not a model of a theory presented in it; that notion is the subject of \cref{ch:theories}, and initiality is the tool by which the syntax is interpreted there.
+
+\section{Models}
+\label{sec:models}
+
+Let $(\cat{C}, \varpi : \Tm \to \Ty)$ be a natural model. For $\sigma : \Delta \to \Gamma$ and $A \in \Ty(\Gamma)$ we write $\sigma^{+A} \coloneqq \langle \sigma \circ p_{A[\sigma]}, \nu_{A[\sigma]} \rangle : \Delta.A[\sigma] \to \Gamma.A$. The \emph{polynomial functor} of $\varpi$~\cite[\S2.1]{Awodey2018} is the endofunctor $P_\varpi$ of $\Set^{\cat{C}^\op}$ with
+\begin{gather*}
+    P_\varpi(X)(\Gamma) \coloneqq \{\, (A, x) \mid A \in \Ty(\Gamma),\ x \in X(\Gamma.A) \,\},\\
+    (A, x)[\sigma] \coloneqq (A[\sigma], x[\sigma^{+A}]),
+\end{gather*}
+and with $P_\varpi(f)(A, x) \coloneqq (A, f(x))$ for a natural transformation $f$. A global element $A : 1 \to \Ty$, where $1 = \yo(\pt)$ is the terminal presheaf, is a \emph{closed type}, and, following Awodey~\cite[\S\S1.1 and 3.1]{Awodey2018}, we write $[A]$ for the fibre of $\varpi$ over it, the pullback
+\[\begin{tikzcd}
+    {[A]} & \Tm \\
+    1 & \Ty,
+    \arrow[from=1-1, to=1-2]
+    \arrow[from=1-1, to=2-1]
+    \arrow["\lrcorner"{anchor=center, pos=0.125}, draw=none, from=1-1, to=2-2]
+    \arrow["\varpi", from=1-2, to=2-2]
+    \arrow["A"', from=2-1, to=2-2]
+\end{tikzcd}\]
+so that $[A](\Gamma) = \Tm(\Gamma, A_\Gamma)$. By \cref{def:representable} at the terminal object, this square is the one defining $\pt.A$, so $[A] \cong \yo(\pt.A)$ is representable.
+
+For a subpresheaf $X \subseteq \Ty$, we write $P_X \subseteq P_\varpi$ for the subfunctor with
+\[
+    P_X(Y)(\Gamma) \coloneqq \{\, (A, y) \in P_\varpi(Y)(\Gamma) \mid A \in X(\Gamma) \,\}.
+\]
+
+\begin{definition}\label{def:model}
+    A \emph{model of $\ToS^\omega$} is a natural model $(\cat{C}, \varpi)$ together with:
+    \begin{enumerate}
+        \item \emph{levels and sorts}: subpresheaves $\Tyv \subseteq \Tym \subseteq \Ty$ of \emph{variable} and of \emph{metavariable types}; two \emph{universes}, closed types $\Uv, \Um : 1 \to \Ty$, with an \emph{inclusion} $i : [\Uv] \to [\Um]$; and \emph{decodings} $\El$ of their terms, the \emph{sorts}, such that the square
+        \[\begin{tikzcd}
+            {[\Uv]} & {[\Um]} \\
+            \Tyv & \Tym
+            \arrow["i", from=1-1, to=1-2]
+            \arrow["\El"', from=1-1, to=2-1]
+            \arrow["\El", from=1-2, to=2-2]
+            \arrow[hook, from=2-1, to=2-2]
+        \end{tikzcd}\]
+        commutes;
+        \item \emph{dependent products} over metavariable types: with $\Pm \coloneqq P_{\Tym}$ and $\Pv \coloneqq P_{\Tyv}$, natural transformations $\PiT : \Pm(\Ty) \to \Ty$ and $\lam : \Pm(\Tm) \to \Tm$ such that the square
+        \[\begin{tikzcd}
+            {\Pm(\Tm)} & \Tm \\
+            {\Pm(\Ty)} & \Ty
+            \arrow["\lam", from=1-1, to=1-2]
+            \arrow["{\Pm(\varpi)}"', from=1-1, to=2-1]
+            \arrow["\lrcorner"{anchor=center, pos=0.125}, draw=none, from=1-1, to=2-2]
+            \arrow["\varpi", from=1-2, to=2-2]
+            \arrow["\PiT"', from=2-1, to=2-2]
+        \end{tikzcd}\]
+        is a pullback, and such that $\PiT$ restricts to $\Pv(\Tym) \to \Tym$ and to $\Pv(\Tyv) \to \Tyv$;
+        \item \emph{equations between the elements of a sort}: with $\TmEl \coloneqq [\Um] \times_{\Ty} \Tm$ the pullback of $\varpi$ along $\El$, whose elements over $\Gamma$ are the pairs $(S, l)$ of a sort $S \in \Tm(\Gamma, \Um)$ and a term $l$ of $\El(S)$, natural transformations $\Id : \TmEl \times_{[\Um]} \TmEl \to \Tym$ and $\refl : \TmEl \to \Tm$ such that the square below, with $\delta$ the diagonal, is a pullback:
+        \[\begin{tikzcd}
+            {\TmEl} & \Tm \\
+            {\TmEl \times_{[\Um]} \TmEl} & \Ty.
+            \arrow["\refl", from=1-1, to=1-2]
+            \arrow["\delta"', from=1-1, to=2-1]
+            \arrow["\lrcorner"{anchor=center, pos=0.125}, draw=none, from=1-1, to=2-2]
+            \arrow["\varpi", from=1-2, to=2-2]
+            \arrow["\Id"', from=2-1, to=2-2]
+        \end{tikzcd}\]
+    \end{enumerate}
+    A \emph{morphism} of models is a morphism of natural models $F$ that maps variable types to variable types and metavariable types to metavariable types, and preserves the rest of the structure strictly:
+    \begin{gather*}
+        F(\Uv) = \Uv, \qquad F(\Um) = \Um, \qquad F(i(S)) = i(FS), \qquad F(\El(S)) = \El(FS),\\
+        F(\PiT(A, C)) = \PiT(FA, FC), \qquad F(\lam(u)) = \lam(Fu),\\
+        F(\Id(l, r)) = \Id(Fl, Fr), \qquad F(\refl_l) = \refl_{Fl}.
+    \end{gather*}
+    Models of $\ToS^\omega$ and their morphisms form the category $\Mod(\ToS^\omega)$.
+\end{definition}
+
+Unpacked, the structure consists of the following, all of it stable under substitution. Over every $\Gamma$ there are sets $\Tyv(\Gamma) \subseteq \Tym(\Gamma) \subseteq \Ty(\Gamma)$; types $\Uv$ and $\Um$, with $\Uv[\sigma] = \Uv$ and $\Um[\sigma] = \Um$; a term $i(S)$ of $\Um$ for every term $S$ of $\Uv$; and a metavariable type $\El(S)$ for every term $S$ of $\Um$, with $\El(S)[\sigma] = \El(S[\sigma])$, which is a variable type if $S = i(S_0)$. For a metavariable type $A$ over $\Gamma$ and a type $C$ over $\Gamma.A$ there is a type $\PiT(A, C)$ over $\Gamma$, with $\PiT(A, C)[\sigma] = \PiT(A[\sigma], C[\sigma^{+A}])$, and a bijection
+\[
+    \lam : \Tm(\Gamma.A, C) \xrightarrow{\simeq} \Tm(\Gamma, \PiT(A, C)), \qquad \lam(u)[\sigma] = \lam(u[\sigma^{+A}]),
+\]
+whose inverse we write $\app$; and if $A$ is a variable type, then $\PiT(A, C)$ is a metavariable type if $C$ is one, and a variable type if $C$ is one. The pullback condition is precisely this bijectivity: since $\Pm(\Tm)(\Gamma) = \bigsqcup_{A, C} \Tm(\Gamma.A, C)$ and $(\Pm(\Ty) \times_{\Ty} \Tm)(\Gamma) = \bigsqcup_{A, C} \Tm(\Gamma, \PiT(A, C))$, over $A \in \Tym(\Gamma)$ and $C \in \Ty(\Gamma.A)$, the comparison map of the square is the disjoint union of the components of $\lam$, hence bijective iff they all are. Finally, for terms $l, r$ of $\El(S)$ there are a metavariable type $\Id(l, r)$ and a term $\refl_l \in \Tm(\Gamma, \Id(l, l))$, stable under substitution, such that $\Tm(\Gamma, \Id(l, r))$ consists of $\refl_l$ alone if $r = l$ and is empty otherwise. In this notation, the arguments of an operation that the displayed ones do not determine are left implicit: $\Id(l, r)$ and $\refl_l$ depend on the sort $S$, and $\lam(u)$ and $\app(t)$ on $A$ and $C$. They are not determined by the types of $l$, $r$, $u$ and $t$, for none of $i$, $\El$, $\PiT$ and $\Id$ is assumed to be injective; nor are $\Uv$ and $\Um$ assumed to be distinct. The dependent products are those of Awodey~\cite[Prop.~8]{Awodey2018} with the domain restricted to the metavariable types, and the identity types those of~\cite[Prop.~15]{Awodey2018} restricted to the elements of sorts. The universes are à la Tarski, as in~\cite[Ex.~5.10]{Uemura2023}.
+
+The three levels are those of \cref{sec:tos-rules}: the types of a model are what the entries of a signature are, its metavariable types what can be assumed, and its variable types what can be bound. Accordingly, a type binds metavariables, and a metavariable type binds variables, as does a variable type.
+
+\begin{remark}\label{rem:model-precedents}
+    The universes and the restriction on the domain of a product follow the theories of signatures of Kaposi and Xie~\cite[Defs.~14 and~15]{KaposiXie2024}: a first-order model of their theory of signatures of second-order generalised algebraic theories is a category with families with a unit type and $\Sigma$-types, a universe of sorts, a subuniverse of the sorts for which variables are allowed, products whose domain is a sort, and an equality type with reflection and uniqueness of identity proofs. A category with families with a class of types and products whose domain lies in that class is a $\mathrm{CwF}^+$ in the terminology recalled in~\cite[Problem~17]{KaposiXie2024}. In their models the types that bind variables are sorts again, the universe being closed under functions whose domain lies in the subuniverse. $\ToS^\omega$ has no such function sorts: binding is done by the entries, so the types that bind form the two classes $\Tym$ and $\Tyv$, and the sorts decode into some of their members only. That $\Tyv$ is closed under its own products is what variables that bind variables require.
+\end{remark}
+
+\begin{definition}\label{def:ttos}
+    The \emph{theory of models of $\ToS^\omega$} is the generalised algebraic theory $\TToS$ extending $\TNM$ (\cref{def:tnm}) by the following declarations, with the conventions of \cref{def:tnm}, where $\sigma^{+A}$ abbreviates $\langle \sigma \circ p_{A[\sigma]}, \nu_{A[\sigma]} \rangle$ and $S$ ranges over the terms of $\Um$ in the last four lines:
+    \begin{align*}
+        &\isV : [A : \Ty(\Gamma)]\,\mathsf{Type}, \quad \isM : [A : \Ty(\Gamma)]\,\mathsf{Type},\\
+        &[p, q : \isV(A)]\ p = q, \quad [p, q : \isM(A)]\ p = q, \quad \mathsf{m} : [p : \isV(A)]\,\isM(A),\\
+        &\mathsf{sub} : [p : \isV(A), \sigma : \mathsf{Hom}(\Delta, \Gamma)]\,\isV(A[\sigma]),\\
+        &\mathsf{sub} : [p : \isM(A), \sigma : \mathsf{Hom}(\Delta, \Gamma)]\,\isM(A[\sigma]);\\
+        &\Uv, \Um : [\Gamma : \mathsf{Ob}]\,\Ty(\Gamma), \quad \Uv[\sigma] = \Uv, \quad \Um[\sigma] = \Um,\\
+        &i : [S : \Tm(\Gamma, \Uv)]\,\Tm(\Gamma, \Um), \quad i(S)[\sigma] = i(S[\sigma]),\\
+        &\El : [S : \Tm(\Gamma, \Um)]\,\Ty(\Gamma), \quad \El(S)[\sigma] = \El(S[\sigma]),\\
+        &\mathsf{el} : [S : \Tm(\Gamma, \Um)]\,\isM(\El(S)), \quad \mathsf{el} : [S : \Tm(\Gamma, \Uv)]\,\isV(\El(i(S)));\\
+        &\PiT : [A : \Ty(\Gamma), p : \isM(A), C : \Ty(\Gamma.A)]\,\Ty(\Gamma),\\
+        &\PiT(A, C)[\sigma] = \PiT(A[\sigma], C[\sigma^{+A}]),\\
+        &\lam : [u : \Tm(\Gamma.A, C)]\,\Tm(\Gamma, \PiT(A, C)), \quad \lam(u)[\sigma] = \lam(u[\sigma^{+A}]),\\
+        &\app : [t : \Tm(\Gamma, \PiT(A, C))]\,\Tm(\Gamma.A, C), \quad \app(\lam(u)) = u, \quad \lam(\app(t)) = t,\\
+        &\mathsf{pi} : [p : \isV(A), q : \isM(C)]\,\isM(\PiT(A, C)),\\
+        &\mathsf{pi} : [p : \isV(A), q : \isV(C)]\,\isV(\PiT(A, C));\\
+        &\Id : [l, r : \Tm(\Gamma, \El(S))]\,\Ty(\Gamma), \quad \mathsf{eq} : [l, r : \Tm(\Gamma, \El(S))]\,\isM(\Id(l, r)),\\
+        &\refl : [l : \Tm(\Gamma, \El(S))]\,\Tm(\Gamma, \Id(l, l)),\\
+        &\Id(l, r)[\sigma] = \Id(l[\sigma], r[\sigma]), \quad \refl_l[\sigma] = \refl_{l[\sigma]},\\
+        &[p : \Tm(\Gamma, \Id(l, r))]\ l = r, \qquad [p : \Tm(\Gamma, \Id(l, r))]\ p = \refl_l.
+    \end{align*}
+    The sorts $\isV(A)$ and $\isM(A)$ say that $A$ is a variable type, resp.\ a metavariable type, and each has at most one element. The product takes an element of $\isM(A)$ as an argument, which we do not write: it is $p$ where $\PiT$ is declared, $\mathsf{sub}(p, \sigma)$ on the right of the equation for $\PiT(A, C)[\sigma]$, and $\mathsf{m}(p)$ in the two declarations of $\mathsf{pi}$, where $p : \isV(A)$. The last axiom is well formed because $l = r$ by the one before it.
+\end{definition}
+
+\begin{lemma}\label{lem:tos-models}
+    The category $\Mod(\ToS^\omega)$ is equivalent to the category of models of $\TToS$ and their homomorphisms.
+\end{lemma}
+
+\begin{proof}
+    For the operations this is standard, see~\cite{Awodey2018,Newstead2018}. For the two levels, a model of $\TToS$ gives the subpresheaves $\Tyv$ and $\Tym$ of the types $A$ for which $\isV(A)$, resp.\ $\isM(A)$, is inhabited, and the operations $\mathsf{m}$, $\mathsf{sub}$, $\mathsf{el}$, $\mathsf{pi}$ and $\mathsf{eq}$ say that these are subpresheaves with the closure properties of \cref{def:model}. Conversely, a model of $\ToS^\omega$ is a model of $\TToS$ in which every $\isV(A)$ and every $\isM(A)$ is empty or a fixed one-element set. Every model of $\TToS$ is isomorphic to exactly one such, these sorts having at most one element, and a homomorphism between two such models is precisely a morphism of models.
+\end{proof}
+
+\begin{lemma}\label{lem:mod-limits}
+    $\Mod(\ToS^\omega)$ is complete, and the forgetful functor $\Mod(\ToS^\omega) \to \mathsf{NM}$ is faithful and preserves limits. A limit of models is thus computed on the underlying objects, morphisms, types and terms, as in \cref{lem:limits}, and a type of it is a variable type, resp.\ a metavariable type, iff all its components are.
+\end{lemma}
+
+\begin{proof}
+    By \cref{lem:tos-models}, $\Mod(\ToS^\omega)$ is equivalent to the category of models of $\TToS$, to which the proof of \cref{lem:limits} applies verbatim, with the sorts $\isV$ and $\isM$ added to the four of $\TNM$: its limits are formed on the underlying sorted sets. As every $\isV(A)$ and $\isM(A)$ has at most one element, $\isV$ is inhabited at a type of a limit iff it is inhabited at each of its components, and likewise for $\isM$. Faithfulness is clear.
+\end{proof}
+
+\begin{definition}\label{def:sub-model}
+    A \emph{sub-model} of a model $\cat{D}$ of $\ToS^\omega$ is a subobject of $\cat{D}$ in $\Mod(\ToS^\omega)$. Since the monomorphisms of $\Mod(\ToS^\omega)$ are the morphisms that are injective on objects, morphisms, types and terms (\cref{lem:mod-limits,lem:mono}), it is given by a sub-natural-model $\cat{S}$ of $\cat{D}$ (\cref{def:sub-natural-model}) together with subpresheaves $\Tyv^{\cat{S}} \subseteq \Tym^{\cat{S}}$ of its types, contained in $\Tyv$ and in $\Tym$, such that $\cat{S}$ is a model under the operations of $\cat{D}$. That is, $\cat{S}$ is closed under the operations of $\cat{D}$, the inverse $\app$ of $\lam$ among them, whenever all their arguments, the implicit ones included, lie in $\cat{S}$ and the domain of a product lies in $\Tym^{\cat{S}}$; and $\Tyv^{\cat{S}}$ and $\Tym^{\cat{S}}$ have the closure properties of \cref{def:model}.
+\end{definition}
+
+For such $\cat{S}$ the two pullback conditions hold: $\lam$ restricts to bijections by the closure under $\app$, and a term of $\Id(l, r)$ in $\cat{S}$ is $\refl_l$ because it is so in $\cat{D}$.
+
+\begin{lemma}\label{lem:equaliser}
+    Let $F, G : \cat{D} \to \cat{D}'$ be morphisms of models of $\ToS^\omega$. The subcategory $\cat{E}$ of $\cat{D}$ with objects the $\Gamma$ with $F\Gamma = G\Gamma$ and morphisms the $\sigma$ with $F\sigma = G\sigma$, with
+    \[
+        \Ty_{\cat{E}}(\Gamma) \coloneqq \{\, A \in \Ty(\Gamma) \mid FA = GA \,\}, \qquad \Tm_{\cat{E}}(\Gamma) \coloneqq \{\, t \in \Tm(\Gamma) \mid Ft = Gt \,\},
+    \]
+    and with the variable and the metavariable types of $\cat{D}$ that lie in $\cat{E}$ as its two levels, is a sub-model of $\cat{D}$, and its inclusion is the equaliser of $F$ and $G$ in $\Mod(\ToS^\omega)$.
+\end{lemma}
+
+\begin{proof}
+    By \cref{lem:mod-limits,lem:limits}, the equaliser of $F$ and $G$ is formed on the underlying objects, morphisms, types and terms, where it is $\cat{E}$ with its inclusion, and a type of it is a variable, resp.\ a metavariable, type iff it is one in $\cat{D}$. Being an equaliser, its inclusion is a monomorphism.
+\end{proof}
+
+\section{The syntax as a model}
+\label{sec:syntax-model}
+
+The structure of a model is read off the rules of \cref{fig:tos}: each rule says that the well-formed syntax is closed under an operation on raw syntax, or that judgemental equality is a congruence for it. Throughout, conclusions are identified with entries with empty telescope, so that $\mathsf{Type}$, $\mathsf{type}$, $B$ and $l =_B r$ are types of $\Raw$, and entries are identified with one-entry telescopes, so that $A \concat \Theta$ is the telescope $\Theta$ over $(\Gamma.A)^{\downarrow}$ with $A \in \Ty(\Gamma)$ prepended (\cref{def:telescope-operations}), and $\Gamma \vdash A\isctx$ and $\Gamma \vdash A\isenv$ say that the entry $A$ is a variable type, resp.\ a metavariable type, over $\Gamma$ (\cref{def:ctx-env}). For a well-formed context $\Gamma$, we write $\Tyv^{\cat{W}}(\Gamma)$ and $\Tym^{\cat{W}}(\Gamma)$ for the sets of the entries $A$ with $\Gamma \vdash A\isctx$, resp.\ with $\Gamma \vdash A\isenv$.
+
+\begin{proposition}\label{prop:syn-model}
+    $\Syn$ is a model of $\ToS^\omega$. Its variable and its metavariable types over $[\Gamma]$ are the classes of the elements of $\Tyv^{\cat{W}}(\Gamma)$, resp.\ of $\Tym^{\cat{W}}(\Gamma)$, and its operations are computed on representatives by the following operations on raw syntax, in which $A \in \Tym^{\cat{W}}(\Gamma)$ and $[\Theta]C$ is an entry over $\Gamma.A$:
+    \begin{center}
+        \upshape
+        \begin{tabular}{@{}lll@{}}
+            \toprule
+            structure of \cref{def:model} & on raw syntax & rules of \cref{fig:tos}\\
+            \midrule
+            $\Uv$, $\Um$ & $\mathsf{type}$, $\mathsf{Type}$ & \textsc{Type-Ty}\\
+            $i(B)$, for $B$ a term of $\mathsf{type}$ & $B$ & \textsc{Incl-Tm}, \textsc{Incl-TmEq}\\
+            $\El(B)$, for $B$ a term of $\mathsf{Type}$ & $B$ & \textsc{Elem-Ty}, \textsc{Elem-TyEq}\\
+            $\PiT(A, [\Theta]C)$ & $[A \concat \Theta]C$ & \textsc{$\Pi$-Ty}, \textsc{$\Pi$-TyEq}\\
+            $\lam(u)$, $\app(u)$ & $u$ & \textsc{$\Pi$-Tm}, \textsc{$\Pi$-TmEq}\\
+            $\Id(l, r)$, for $l$, $r$ terms of $B$ & $l =_B r$ & \textsc{Eqn-Ty}, \textsc{Eqn-TyEq}\\
+            $\refl_l$ & $\star$ & \textsc{Eqn-Tm}\\
+            \bottomrule
+        \end{tabular}
+    \end{center}
+\end{proposition}
+
+\begin{proof}
+    The assignments of the table are operations on $\Raw$ of the types required by \cref{def:model}, stable under substitution. Indeed, by \cref{prop:tos-raw}(4), the terms of $\mathsf{Type}$ and of $\mathsf{type}$ over $\Gamma$ are the sort expressions over $\Gamma^{\downarrow}$, the terms of the conclusion $B$ are the expressions of kind $\mathsf{tm}$, and $\Tm(\Gamma, [A \concat \Theta]C) = \Tm(\Gamma.A, [\Theta]C)$, since $\Gamma.(A \concat \Theta) = (\Gamma.A).\Theta$; so $\lam$ and $\app$ are mutually inverse, both being the identity on raw terms. Stability is \cref{def:entry-action} and \cref{lem:telescopes}(3) and~(4).
+
+    The well-formed syntax $\cat{W}$ is closed under each operation, and $\equiv$ is a congruence for it, by the rules in the last column together with \cref{lem:ctx-env,prop:inversion}. For the product, let $\Gamma \vdash A\isenv$ and $\Gamma.A \vdash [\Theta]C$. Inversion gives $\Gamma.A \vdash \Theta\isenv$ and $\Gamma.A.\Theta \vdash C$, so $\Gamma \vdash A \concat \Theta\isenv$ by \cref{lem:ctx-env}(3), and $\Gamma \vdash [A \concat \Theta]C$ by \textsc{$\Pi$-Ty}. The congruence is \textsc{$\Pi$-TyEq} in the same way, by inversion for equalities of types, and $\lam$ and $\app$ are the two directions of \textsc{$\Pi$-Tm}, whose premise that the hypotheses form an environment holds by \textsc{Presup-Tm} and inversion. The other operations are immediate from their rules. Here the first arguments of $\PiT$, $\lam$ and $\app$ are taken in $\Tym^{\cat{W}}(\Gamma)$ on both sides of an equality, and it suffices to compare arguments over one context, the operations depending only on $\Gamma^{\downarrow}$ and $\cat{W}$ and $\equiv$ being invariant under context conversion (\cref{lem:admissible}). Since $[\_] : \cat{W} \to \Syn$ is full and fibrewise surjective (\cref{prop:quotient}(2), \cref{prop:trivial-fibrations}(2)) with kernel $\equiv$ (\cref{prop:span}), the operations descend to $\Syn$, uniquely so that $[\_]$ preserves them, and they are natural there.
+
+    The sets $\Tyv^{\cat{W}}(\Gamma) \subseteq \Tym^{\cat{W}}(\Gamma) \subseteq \Ty_{\cat{W}}(\Gamma)$ are stable under well-formed substitutions and depend only on the class of $\Gamma$, by \cref{lem:ctx-env}(1) and~(2), the latter applied also along the canonical isomorphisms, which are well formed by \textsc{Id-CtxEq} and act as the identity on raw syntax (\cref{cor:sort-degeneracy}); so their classes form subpresheaves $\Tyv \subseteq \Tym$ of the types of $\Syn$, and a metavariable type over $[\Gamma]$ has a representative in $\Tym^{\cat{W}}(\Gamma)$ for every choice of $\Gamma$, which is what the definition of $\PiT$, $\lam$ and $\app$ on $\Syn$ requires. By \cref{def:ctx-env} and \cref{lem:ctx-env}(3), $\El(B)$ and $\Id(l, r)$ are metavariable types, $\El(B)$ is a variable type if $B$ is a term of $\mathsf{type}$, and $\PiT(A, A')$ is a metavariable, resp.\ a variable, type if $A$ is a variable type and $A'$ is a metavariable, resp.\ a variable, one.
+
+    The square of \cref{def:model}(2) is a pullback because $\lam$ and $\app$ are mutually inverse on $\cat{W}$, hence on $\Syn$. For the square of (3): by \textsc{Eqn-Tm} in its two directions, $\Gamma \vdash \star : l =_B r$ iff $\Gamma \vdash l \equiv r : B$, so $\Tm_{\Syn}([\Gamma], [l =_B r])$ is $\{[\star]\}$ if $[l] = [r]$ and is empty otherwise. This is reflection and irrelevance, with $\refl_{[l]} = [\star]$.
+\end{proof}
+
+\begin{proposition}\label{prop:minimality}
+    $\Syn$ has no proper sub-model: every monomorphism into $\Syn$ in $\Mod(\ToS^\omega)$ is an isomorphism.
+\end{proposition}
+
+\begin{proof}
+    Let $\cat{S}$ be a sub-model of $\Syn$ (\cref{def:sub-model}), with levels $\Tyv^{\cat{S}} \subseteq \Tym^{\cat{S}}$. We single out the well-formed syntax all of whose constituents have their classes in $\cat{S}$, at the right level. By structural recursion on entries (\cref{def:hypothetical}), we define for every well-formed context $\Gamma$ three sets $\Tyv^{\cat{H}}(\Gamma) \subseteq \Tym^{\cat{H}}(\Gamma) \subseteq \Ty_{\cat{H}}(\Gamma)$ of well-formed types over $\Gamma$. A well-formed entry $[\Theta]C$ over $\Gamma$, with $\Theta$ possibly empty, lies in
+    \begin{itemize}
+        \item $\Ty_{\cat{H}}(\Gamma)$ if every entry $\Theta_j$ lies in $\Tym^{\cat{H}}(\Gamma.\Theta_{<j})$, and $C$ is a universe, or a sort expression $B$ with $[B] \in \Tm_{\cat{S}}([\Gamma.\Theta], \Um)$, or an equation $l =_B r$ with $[B] \in \Tm_{\cat{S}}([\Gamma.\Theta], \Um)$ and $[l], [r] \in \Tm_{\cat{S}}([\Gamma.\Theta], [B])$;
+        \item $\Tym^{\cat{H}}(\Gamma)$ if moreover $\Gamma \vdash [\Theta]C\isenv$ and every $\Theta_j$ lies in $\Tyv^{\cat{H}}(\Gamma.\Theta_{<j})$;
+        \item $\Tyv^{\cat{H}}(\Gamma)$ if moreover $\Gamma \vdash [\Theta]C\isctx$ and the class of $C$ as a term of $\mathsf{type}$ lies in $\Tm_{\cat{S}}([\Gamma.\Theta], \Uv)$.
+    \end{itemize}
+    Here $[x] \in \Tm_{\cat{S}}([\Delta], [X])$, with $\Um = [\mathsf{Type}]$ and $\Uv = [\mathsf{type}]$, asserts that $\Delta \vdash x : X$, that $[\Delta] \in \cat{S}$, and that the class of $x$ lies in $\cat{S}$. Let $\cat{H} \subseteq \cat{W}$ consist of the well-formed contexts whose entries lie in $\Ty_{\cat{H}}$ over the preceding ones, of the well-formed substitutions between them, and of the well-formed terms of the types in $\Ty_{\cat{H}}$, whose classes lie in $\cat{S}$.
+
+    By induction on entries, for $\Gamma \in \cat{H}$ the class of a type in $\Ty_{\cat{H}}(\Gamma)$, in $\Tym^{\cat{H}}(\Gamma)$ or in $\Tyv^{\cat{H}}(\Gamma)$ lies in $\Ty_{\cat{S}}([\Gamma])$, in $\Tym^{\cat{S}}([\Gamma])$ or in $\Tyv^{\cat{S}}([\Gamma])$, respectively. Indeed, by \cref{prop:syn-model}, the classes of $\mathsf{Type}$ and $\mathsf{type}$ are $\Um$ and $\Uv$, the class of the type $B$ is $\El$ of the class of the term $B$ of $\mathsf{Type}$, which is $i$ of its class as a term of $\mathsf{type}$ if it has one, the class of $l =_B r$ is $\Id([l], [r])$ at the sort $[B]$, and the class of $[\Theta]C$ is the product of $[C]$ over the classes of the entries of $\Theta$, formed one entry at a time; and $\cat{S}$ is closed under these operations, with products over its own metavariable types, and its two levels have the closure properties of \cref{def:model}. Hence $\cat{H}$ is a contextual sub-natural-model of $\Raw$: the three kinds of types are stable under its substitutions by induction on entries, the lifts $\sigma^{+\Theta}$ being well formed (\cref{lem:lifting}(1)) and built from $\sigma$ by projections and pairing with generic terms (\cref{lem:telescopes}(2)), and the two derived forms being stable by \cref{lem:ctx-env}(2); and it is closed under the remaining operations of a natural model because $\cat{S}$ is. It contains the canonical isomorphisms between its objects of the same class, which are well formed by \textsc{Id-CtxEq} and whose class is an identity. By \cref{cor:sub-typing}(3), the judgements $\Gamma \vdash A$ with $\Gamma \in \cat{H}$ and $A \in \Ty_{\cat{H}}(\Gamma)$ and $\Gamma \vdash t : A$ with $t \in \Tm_{\cat{H}}(\Gamma, A)$, together with the equalities of $\jdg$ between such data, therefore form a typing $\jdg_{\cat{S}} \subseteq \jdg$ with $\cat{W}_{\jdg_{\cat{S}}} = \cat{H}$. Moreover, by induction on telescopes along \cref{def:ctx-env}, we have ($\ast$): if $\Gamma \vdash \Theta\isctx$, resp.\ $\Gamma \vdash \Theta\isenv$, holds in $\jdg_{\cat{S}}$, then every entry $\Theta_j$ lies in $\Tyv^{\cat{H}}(\Gamma.\Theta_{<j})$, resp.\ in $\Tym^{\cat{H}}(\Gamma.\Theta_{<j})$.
+
+    This typing is closed under the rules of \cref{fig:tos}. As the conclusion of a rule lies in $\jdg$, only membership in $\cat{H}$ is to be checked. For the rules that form types, \textsc{Type-Ty}, \textsc{Elem-Ty}, \textsc{Eqn-Ty} and \textsc{$\Pi$-Ty}, it holds by the definition of $\Ty_{\cat{H}}$, with ($\ast$) for the premise that $\Theta$ is an environment. For the rules of type equality it holds by the same, with ($\ast$) for both telescopes of \textsc{$\Pi$-TyEq}, and by the transport of the remaining data of the right-hand side along the equalities of the premises, which is (S1) and (S2) of \cref{lem:saturated} for $(\cat{H}, [\_])$ (\cref{cor:sub-typing}(1)). For the rules that form terms, the class of the term in the conclusion is obtained from the classes of the terms in the premises by an operation of $\Syn$ (\cref{prop:syn-model}) under which $\cat{S}$ is closed: $i$ for \textsc{Incl-Tm} and \textsc{Incl-TmEq}; $\lam$ and $\app$ for \textsc{$\Pi$-Tm} in its two directions and for \textsc{$\Pi$-TmEq}, iterated over the entries of $\Theta$, whose classes are metavariable types of $\cat{S}$ by ($\ast$), or by the definition of $\Ty_{\cat{H}}$, and the first step; and $\refl$ for \textsc{Eqn-Tm} downward, while upward the clause for equations gives $[l], [r] \in \Tm_{\cat{S}}([\Gamma], [B])$. Hence $\jdg_{\cat{S}} = \jdg$ by \cref{prop:lattice}, that is, $\cat{H} = \cat{W}$, and $\cat{S}$ contains every object, morphism, type and term of $\Syn$. Finally, ($\ast$) now applies to $\jdg$ itself: every entry $A$ with $\Gamma \vdash A\isctx$, resp.\ with $\Gamma \vdash A\isenv$, lies in $\Tyv^{\cat{H}}(\Gamma)$, resp.\ in $\Tym^{\cat{H}}(\Gamma)$, so its class is a variable, resp.\ a metavariable, type of $\cat{S}$. So the two levels of $\cat{S}$ are those of $\Syn$, and $\cat{S} = \Syn$.
+\end{proof}
+
+\begin{corollary}\label{cor:uniqueness}
+    For every model $\cat{D}$ there is at most one morphism $\Syn \to \cat{D}$.
+\end{corollary}
+
+\begin{proof}
+    The equaliser of two morphisms $F,G : \Syn \to \cat{D}$ is a sub-model of $\Syn$ by \cref{lem:equaliser}, hence by \cref{prop:minimality}, the equalizing map is an isomorphism, and so $F = G$.
+\end{proof}
+
+\section{Interpretation}
+\label{sec:interpretation}
+
+Let $\cat{D}$ be a model of $\ToS^\omega$. We sketch the construction of a morphism of models $\Syn \to \cat{D}$. A partial interpretation is defined by structural recursion on raw syntax, and is then shown to be defined on everything well formed and to respect judgemental equality. It is partial because $\Raw$ contains ill-typed data, and it is defined on raw rather than on well-formed syntax because derivations are not unique: a definition by recursion on derivations would require a coherence theorem.
+
+\emph{Semantic entries.} A raw type is an entry $[\Theta]C$, and a slot of this type is used by applying it to arguments for the hypotheses $\Theta$. Its interpretation must therefore remember the telescope of hypotheses, and not only the product over it. A type of $\cat{D}$ does not determine such a presentation, since $\PiT$ need not be injective; nor does it determine the sort of a conclusion, since $\El$ and $\Id$ need not be injective either. So raw types are interpreted not by types of $\cat{D}$ but by \emph{semantic entries} $(\tau, \mathscr{b})$ over an object $G$ of $\cat{D}$. Here $\tau$ is a \emph{semantic telescope}, a list of semantic entries, each over the extension of $G$ by the types of the preceding ones; we write $\tau^{\circ}$ for the list of the types of its entries and $G.\tau^{\circ}$ for the extension of $G$ by them. And $\mathscr{b}$ is a \emph{boundary} over $G.\tau^{\circ}$, the semantic counterpart of a conclusion: one of the two universes, a sort $B \in \Tm(G.\tau^{\circ}, \Um)$, or an equation $l =_B r$ between two terms of $\El(B)$. An entry is \emph{metavariable} if its telescope consists of variable entries and its boundary is not a universe, and \emph{variable} if moreover its boundary is a sort of the form $i(B_0)$. As in \textsc{$\Pi$-Ty}, the telescope of an entry is required to consist of metavariable entries. Their types are then metavariable types of $\cat{D}$, so that the type of the entry can be formed as the iterated product
+\[
+    (\tau, \mathscr{b})^{\circ} \coloneqq \PiT_{\tau^{\circ}}(\mathscr{b}^{\circ}) \in \Ty(G), \qquad \text{where $\mathscr{b}^{\circ}$ is $\Um$, $\Uv$, $\El(B)$ or $\Id(l, r)$.}
+\]
+A term of the entry is a term of this type, and we write $\lam_{\tau^{\circ}}$ and $\app_{\tau^{\circ}}$ for the iterated abstraction and its inverse.
+
+Semantic entries are the types of a model of $\ToS^\omega$, the \emph{environment model} $\Env(\cat{D})$. Its objects are the semantic telescopes $\tau$ over the terminal object, and its morphisms and terms are those of $\cat{D}$ between the extensions $\pt.\tau^{\circ}$ and at the types of the entries. Its universes are the entries $((), \mathsf{Type})$ and $((), \mathsf{type})$, the decoding of a sort $B$ is $((), B)$, the identity type of $l$ and $r$ is $((), l =_B r)$, and the product is concatenation of telescopes,
+\[
+    \PiT(\mathscr{e}, (\upsilon, \mathscr{b})) \coloneqq (\mathscr{e} \concat \upsilon, \mathscr{b}),
+\]
+the remaining operations being those of $\cat{D}$. Taking types is a morphism of models $\langle \_ \rangle : \Env(\cat{D}) \to \cat{D}$, so it suffices to interpret the syntax in $\Env(\cat{D})$.
+
+\emph{Environments.} An expression over an arity $\Xi$ is interpreted relative to an \emph{environment} $\rho$ over an object $G$, the semantic counterpart of a substitution out of $\Xi$: it assigns to every slot $x$ of $\Xi$ a semantic entry $\mathscr{e}_x = (\tau_x, \mathscr{b}_x)$ over $G$ of the shape of $x$ and a term $v_x$ of it, the \emph{value} of $x$. An environment is reindexed along a morphism $G' \to G$, and it is extended by a semantic telescope $\tau$ over $G$ to an environment $\rho.\tau$ over $G.\tau^{\circ}$, in which the slots of $\tau$ have the generic terms of its entries as their values.
+
+\emph{The interpretation.} The interpretation $\sem{e}_\rho$ of an expression $e$ is a term of $\cat{D}$ over $G$, defined, when it is, by recursion on $e$. An application of a slot $x$ to arguments $t$ is interpreted by
+\[
+    \sem{x(t)}_\rho \coloneqq \app_{\tau_x^{\circ}}(v_x)\big[\langle \id, \sem{t}_\rho \rangle\big],
+\]
+that is, by applying the value of $x$ and instantiating the result, a term over $G.\tau_x^{\circ}$, at the tuple $\sem{t}_\rho$ of the interpretations of the arguments. The argument $t_y$ for a slot $y$ of $x$ is an expression over $\Xi$ extended by the arity of $y$. If $(\tau_y, \mathscr{b}_y)$ is the entry of $y$ in $\tau_x$, instantiated at the interpretations of the preceding arguments, then the component of $\sem{t}_\rho$ at $y$ is
+\[
+    \lam_{\tau_y^{\circ}}\big(\sem{t_y}_{\rho.\tau_y}\big),
+\]
+provided that $\sem{t_y}_{\rho.\tau_y}$ is defined and fits the boundary $\mathscr{b}_y$, in the sense explained below; the component at an equational entry is the unique term of its type, if there is one. So binding is interpreted by extending the environment: the recursion is structural, and no substitution of raw syntax occurs in the definition.
+
+An expression of kind $\mathsf{tm}$ fits a sort $B$ if its interpretation is a term of $\El(B)$. For an expression of kind $\mathsf{ty}$ the boundary is a universe, and here the type of $\sem{e}_\rho$ cannot be used, because the two universes of a model may be the same type. The universe of a sort expression is read off its head instead: the \emph{universe} of $x(t)$ in $\rho$ is the boundary $\mathscr{b}_x$ of the value of $x$. A sort expression fits $\mathsf{type}$ if its universe is $\mathsf{type}$; it always fits $\mathsf{Type}$, where it is interpreted by $i(\sem{e}_\rho)$ if its universe is $\mathsf{type}$.
+
+Conclusions, telescopes and entries are interpreted along \cref{def:hypothetical}. The universes are interpreted by the universe boundaries, a sort expression $B$ by the sort that interprets it in $\Um$, and an equation $l =_B r$ by the equation between $\sem{l}_\rho$ and $\sem{r}_\rho$, if these fit that sort. A telescope is interpreted entry by entry, the environment being extended as the telescope grows, and an entry $[\Theta]C$ by the semantic entry $(\sem{\Theta}_\rho, \sem{C}_{\rho.\sem{\Theta}_\rho})$, provided that the entries of $\sem{\Theta}_\rho$ are metavariable. Finally, a raw context is interpreted by a semantic context, the types and terms over it in the environment obtained by extending the empty one by that context, and a substitution by the tuple of the interpretations of its components. The raw contexts, substitutions, types and terms whose interpretations are defined form the \emph{interpretable syntax} $\cat{I} \subseteq \Raw$, on which the interpretation is a map $\sem{\_} : \cat{I} \to \Env(\cat{D})$.
+
+\begin{proposition}\label{prop:interpretation-morphism}
+    The interpretable syntax $\cat{I}$ is a contextual sub-natural-model of $\Raw$ that contains the well-formed syntax $\cat{W}$, and $\sem{\_} : \cat{W} \to \Env(\cat{D})$ is a morphism of natural models that
+    \begin{enumerate}[label=(\roman*)]
+        \item preserves the operations of \cref{prop:syn-model};
+        \item sends the entries $A$ with $\Gamma \vdash A\isctx$, resp.\ with $\Gamma \vdash A\isenv$, to variable, resp.\ metavariable, entries;
+        \item sends judgementally equal contexts, substitutions, types and terms to equal ones.
+    \end{enumerate}
+\end{proposition}
+
+\begin{proof}[Sketch of proof]
+    Three properties of the interpretation of expressions are proved by induction. First, it commutes with the reindexing of environments. Second, the $\eta$-expansion of a slot is interpreted by the value of the slot; hence the identities, projections and generic terms of $\Raw$, whose components are $\eta$-expansions, are interpreted by identities, projections and generic terms. Third, it satisfies the substitution lemma: for a substitution $\sigma$ whose components are interpreted in $\rho$,
+    \[
+        \sem{e[\sigma]}_\rho = \sem{e}_{\sem{\sigma}_\rho},
+    \]
+    where the environment $\sem{\sigma}_\rho$ gives a slot $x$ the interpretation of $\sigma(x)$ as its value, and the left side is defined whenever the right side is. The proof follows the lexicographic induction that defines the action of a substitution (\cref{def:action}). If the head $x$ of $e$ is replaced, then $e[\sigma]$ is $\sigma(x)$ acted on by the substituted arguments, a substitution whose active block is the arity of $x$, while the right side is the value $\sem{\sigma(x)}_\rho$ applied and instantiated at the interpretations of the arguments; the induction hypothesis for the smaller block identifies the two. Together, the three properties say that $\cat{I}$ is a contextual sub-natural-model of $\Raw$ and that $\sem{\_} : \cat{I} \to \Env(\cat{D})$ is a morphism of natural models. By the definition of the interpretation of entries, $\cat{I}$ is moreover closed under the operations of \cref{prop:syn-model}, with products formed over the entries that are interpreted by metavariable ones, and $\sem{\_}$ preserves them, the product of semantic entries being concatenation.
+
+    Consequently, the judgements $\Gamma \vdash A$ and $\Gamma \vdash t : A$ with interpretable data, together with the equalities between interpretable data with equal interpretations, form a typing on $\Raw$ (\cref{cor:sub-typing}), and this typing is closed under the rules of \cref{fig:tos}. Indeed, by the table of \cref{prop:syn-model}, each rule says that the syntax is closed under an operation or that equality is a congruence for it, and $\cat{I}$ is closed under the operation and $\sem{\_}$ preserves it. For the rules of type equality it matters that types are interpreted by semantic entries: two types with equal interpretations have equal telescopes and equal sorts, and not merely equal types in $\cat{D}$, so that \textsc{$\Pi$-TyEq} and \textsc{Eqn-TyEq} are sound although $\PiT$, $\El$ and $\Id$ need not be injective. Since the judgements of $\ToS^\omega$ form the least typing closed under these rules (\cref{prop:lattice}), every well-formed context, substitution, type and term is interpretable, which gives $\cat{W} \subseteq \cat{I}$ and (i), and judgementally equal data have equal interpretations, which is (iii). Finally, (ii) follows by induction on telescopes from \cref{def:ctx-env}: the hypotheses of an entry of a variable context or of an environment form a variable context again, and a sort of $\mathsf{type}$ is interpreted in $\Um$ by a sort of the form $i(B_0)$.
+\end{proof}
+
+\section{Initiality}
+\label{sec:initiality}
+
+\begin{theorem}\label{thm:initiality}
+    $\Syn$ is the initial object of $\Mod(\ToS^\omega)$.
+\end{theorem}
+
+\begin{proof}
+    Let $\cat{D}$ be a model. By \cref{cor:uniqueness}, there is at most one morphism $\Syn \to \cat{D}$. By \cref{prop:interpretation-morphism}(iii), the morphism of natural models $\sem{\_} : \cat{W} \to \Env(\cat{D})$ identifies whatever $[\_] : \cat{W} \to \Syn$ identifies, the kernel of $[\_]$ being $\equiv$ (\cref{prop:span}). As $[\_]$ is the coequaliser of its kernel pair (\cref{prop:trivial-fibrations}(4)), $\sem{\_} = F' \circ [\_]$ for a unique morphism of natural models $F' : \Syn \to \Env(\cat{D})$; let $F \coloneqq \langle \_ \rangle \circ F' : \Syn \to \cat{D}$. By \cref{prop:syn-model}, the variable and the metavariable types of $\Syn$ are the classes of the entries $A$ with $\Gamma \vdash A\isctx$, resp.\ with $\Gamma \vdash A\isenv$, and its operations are computed on representatives. So $F'$ preserves the two levels and the operations by \cref{prop:interpretation-morphism}(ii) and~(i), and $F$ does as well, because $\langle \_ \rangle$ is a morphism of models. Hence $F$ is a morphism of models.
+\end{proof}

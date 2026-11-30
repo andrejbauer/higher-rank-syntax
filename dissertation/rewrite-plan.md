@@ -81,6 +81,26 @@ carries out by hand (his §4.8.2).
 | D9 | Adequacy against SOGATs as a theorem (§6.5) | step F5 | a remark, unless the proof is short |
 | D10 | A no-go theorem, or the section "limits of the framework" (§6.7) | step F7 | the section |
 
+Settled on 2026-11-30 (the user's words in quotes), for the first step of Chapter 4:
+
+- D6: "let's go with HOGATs for now" (higher-order generalised algebraic theories).
+- D5: "Π-closed CwR is fine".
+- Signatures are written with named slots and "leave out arguments that can be inferred"; the
+  convention has to be stated once.
+- The definition of order by the ranks of bound variables was called "totally weird"; replaced
+  by: the rank of an entry `[Θ]C` is 0 if Θ is empty and otherwise one more than the largest rank
+  of an entry of Θ (the rank of its arity, Chapter 1); the rank of Σ is the maximum over its
+  entries; "of order n" means rank at most n. This is the usual order of the type of an
+  operation, so order 1 = GAT and order 2 = SOGAT; n-th order logic has order n + 1.
+- Examples: "remove untyped lambda-calculus example, try to come up with more interesting
+  examples of order ≥ 3"; "Sketch non-examples, too."
+- "proofs of A and B in full. no referee, but double-check yourself that everything is in
+  order" (A: `Cl(Σ)` is a small CwR; B: it is Π-closed). My reading: full proofs in the text.
+- Plan of the step, as restated to the user: §4.1 HOGATs, rank, examples and non-examples;
+  §4.2 recollection of CwRs (cited); §4.3 `Cl(Σ)`, Propositions A and B, models of a HOGAT as
+  models of the type theory `Cl(Σ)`, the initial model (cited). The concrete description of the
+  models of the examples waits for the universal property (old Theorem 1), the step after.
+
 ---
 
 ## 3. Order of work
@@ -239,8 +259,18 @@ shapes in `J_S`. Reported to the user, not edited, in their own text: line 127 s
 914 the codomain of `p_{(Θ,A)}`; line 528 `Ty(Γ) = M(Γ↓)` without `⊔ E`; `J_S`, `Set^S` and `𝔸`
 where the kinded versions are meant (lines 825, 855–862); garbled sentences at lines 795 and 894;
 typos at lines 982–990; `def:derived-forms` does not say that a form fails where no rule applies.
-The second referee pass, over `lem:ctx-env` and the proof of inversion, was still running when
-this was written.
+The second referee pass, over `lem:ctx-env` and the proof of inversion, also found no error: it
+re-derived the closure of the invertible judgements under all rules of the two figures. Its
+points, all corrected: the induction schemes of `lem:ctx-env` are stated (the first implication
+before the second; structural induction for all Γ, Ξ, σ); part (2) declares σ; in the proof of
+inversion, "invertibly equal over Γ … and one of the following holds" fixes the scope of the
+case distinction, the equality of lifts cites `lem:lifting`(2) with Refl-Ctx, conversion between
+`B` and `B′` cites Elem-TyEq and Sym-Ty, a sentence opening the paragraph on conclusions says
+what "the conditions are the premises" leaves implicit, and "the condition on the premise
+`Γ ⊢ l : B` is the invertibility of `Γ.B`" replaces "the context of the premise"; rule (3) of
+the statement now also concludes `Γ ⊢ Θ env`, so that it is the full converse of Π-TmEq. Left:
+Δ is the domain of a substitution in the proof of inversion, as in the figure of generic rules,
+and the hypotheses of an entry in `def:ctx-env`.
 
 Edits of §2.4.2 made with the step: "goes beyond it" for "departs from it"; one sentence after
 the paragraph that follows `def:ctx-env`, on equations being assumed but not bound (Uemura, Defs.
@@ -253,6 +283,86 @@ suffices for Chapter 2, and the W-eliminator and the logic of order n open Chapt
 **Step E. Chapter 3.** Restored from the commit section by section, each with the changes of
 §5.3: the definition of a model, the theory of models, the syntax as a model, minimality, the
 interpretation, the theorem.
+
+*Done 2026-11-29* (the user: "Looks good. If you're confident the plan will work, start the
+write-up."; later "Make sure you finish before I run out of fable tokens", so the chapter was
+written before the second referee had reported). `chapters/initiality.tex` is the new Chapter 3
+(719 lines, 23 pages; scratch build 0 errors, 0 overfull, 0 undefined). The full version with all
+proofs is `notes/initiality-full.tex` (not built, 28 pages).
+
+- *Contents.* §3.1 Models: `def:model` (option A of §5.1), unpacking paragraph, `rem:model-precedents`
+  (Kaposi–Xie Defs. 14, 15 and Problem 17, checked in the text), `def:ttos`, `lem:tos-models`,
+  `lem:mod-limits`, `def:sub-model`, `lem:equaliser`. §3.2: `prop:syn-model` (one proposition with
+  the table operation / raw syntax / rules), `prop:minimality`, `cor:uniqueness`. §3.3: strategy
+  paragraph; `def:boundary`, `def:type-telescopes`, `eq:iterated-stability`, `def:iterated-pairing`,
+  `lem:iterated-pairing`, `def:generic-term`, `def:semantic-telescopes`, `def:semantic-operations`,
+  `def:environment-model`, `lem:environment-model`; `def:environment`,
+  `def:environment-operations`, `eq:extension-reindexing`; `def:interpretation`,
+  `eq:universe-coercion`, `def:substitution-environment`, `def:interpretation-entries`,
+  `def:interpretation-contexts`, `def:interpretable`, `prop:interpretation-morphism`;
+  `lem:interpretation-substitution` (three parts: reindexing, variables, substitution; only the
+  hereditary case is written out). §3.4: `prop:typing-relation`, `thm:initiality`.
+- *Labels that exist only in the full version:* `lem:raw-structure`, `lem:rules-closure` (merged
+  into `prop:syn-model`), `lem:semantic-telescopes`, `lem:environment-operations`,
+  `lem:interpretation-reindexing`, `lem:eta-interpretation`, `cor:interpretation-natural`. The old
+  Chapter 4 cites `lem:raw-structure` once: cite `prop:syn-model` in step F.
+- *Deviations from §5.1, all forced while writing.* (a) `lem:mod-limits` is stated for the
+  forgetful functor to `NM` (complete, faithful, preserves limits; a type of a limit is a variable
+  type iff all its components are), not as creation of limits over `Set^6`, which fails for the
+  trivial reason that a set of variable types is a subset of the types. (b) `def:sub-model` names
+  the implicit arguments of the operations (referee A: with closure under `app` at every
+  decomposition `Π(A, C)` of a type, `lem:equaliser` is false; counterexample over `B_0({e, b})`).
+  (c) In the proof of minimality, `Ty_ℋ(Γ)` is defined for every well-formed Γ by structural
+  recursion on entries, and ℋ by recursion on the length. (d) The unpacking paragraph says that
+  `Id`, `refl`, `lam`, `app` have implicit arguments that the types do not determine, and that
+  none of `i`, `El`, `Π`, `Id` is assumed injective.
+- *Verification.* Own rereading of the full version against Chapters 1–2; referee A on §3.1–3.2:
+  no error, every statement verified against non-injective models, rule table for minimality all
+  OK, findings applied. Referee B on §3.3–3.4 (interrupted by a crash, resumed; report arrived
+  after the first write): no false statement; every definition and proof reconstructed, and
+  Defs. 3.13–3.29 implemented in finite models (one with `U_v = U_m` and `i`, `El` not injective)
+  with randomized tests of the reindexing, variable and substitution lemmas and of naturality, no
+  counterexample; rule table for soundness all OK. Its corrections were applied in a second write
+  of the chapter the same day: semantic telescopes are generated inductively, with `(_)°` and the
+  two levels by recursion on them; concatenation commutes with reindexing; "irrelevance" (an
+  equational entry has at most one term) stated once; in the hereditary case definedness is
+  established before the induction hypothesis is used; items (i)–(v) of
+  `prop:interpretation-morphism` typeset in roman; the last claim of `prop:typing-relation` is an
+  implication only (converse fails: `U_v = U_m`, `i = id`, `Γ = (o : Type)`). Not adopted, for
+  the user to decide: writing semantic entries `[τ]𝔟` instead of `(τ, 𝔟)`, which clashes with
+  `(τ, 𝔢)` for telescopes.
+- *`def:model`(1), reworded the same day on the user's remark* ("be less verbose. don't draw the
+  Ty_m -> Ty in the diagram … two decodings El_v and El_m so that the square commutes?"): the
+  item now gives decodings `El` of both universes with the commuting square `[U_v] → [U_m]` over
+  `Ty_v ⊆ Ty_m`; `P_m`, `P_v` are introduced in item (2).
+- *Old text touched while restoring* (reported to the user): in `def:iterated-pairing` the
+  unfinished renaming `h → g` was completed in four formulas (`ugh]`, `(h^{+Φ})^{+A}`, `u[h]`,
+  `a[h]`); `[A] ≅ yo(pt.A)` instead of `=`; the wording of "a global element"; the first item of
+  `def:semantic-operations` reworded ("we than have that").
+- *§3.3 reduced to a sketch, same day, on the user's request* ("Section 3.3. - Interpretation is
+  waaaaay too long. I'd really like just a high-level conceptual sketch of the construction of a
+  map out of the syntax. Max 3 pages long. Rework. The rewrite should also apply to proposition
+  3.29. Store the full proof somewhere, if needed later."; Proposition 3.29 was
+  `prop:typing-relation`). The chapter is now 308 lines, 11 pages; §3.3 is 2.9 pages of prose
+  (semantic entries, environment model, environments, the interpretation, universes read off the
+  head) with one proposition `prop:interpretation-morphism` (ℐ ⊇ 𝒲, `⟦_⟧ : 𝒲 → Env(𝒟)` preserves
+  the operations, the two levels and judgemental equality) and a "sketch of proof"; §3.4 is the
+  theorem with a short proof from it. All other labels of §3.3–3.4 exist only in
+  `notes/initiality-full.tex`, which is the stored full proof. **Consequence for step F:**
+  `def:type-telescopes`, `def:iterated-pairing`, `lem:iterated-pairing`, `def:generic-term`,
+  `eq:iterated-stability`, which the old Chapter 4 cites, are no longer in Chapter 3; restore
+  them from the notes file where Chapter 4 uses them (or in §2.1), after asking the user.
+- *Sub-models are subobjects (2026-11-30, the user: "I want to make 'sub-model' mean subobject
+  and strengthen minimality to all subobjects").* `def:sub-model`: a subobject of 𝒟 in
+  `Mod(ToS^ω)`, i.e. a sub-natural-model with levels of its own, contained in those of 𝒟, that is
+  a model under the operations of 𝒟 (closed under `Π`, `lam`, `app` over its own metavariable
+  types only). `lem:equaliser`: the equaliser is the sub-model with induced levels.
+  `prop:minimality`: every monomorphism into `Syn` is an isomorphism. Proof: ℋ now consists of
+  three sets `Ty_v^ℋ ⊆ Ty_m^ℋ ⊆ Ty_ℋ` defined by recursion on entries along `def:ctx-env`; good
+  types have classes in the corresponding level of 𝒮; (∗) a telescope that is `ctx`/`env` in the
+  sub-typing has good entries of that level (uses the premises "Θ env" of Π-Ty, Π-Tm, Π-TyEq);
+  at the end (∗) for 𝒥 itself gives the levels. Checked by me rule by rule, not by a referee.
+  Also the same day: `lem:tos-models` states the equivalence `Mod(ToS^ω) ≃ Mod(𝕋_ToS^ω)`.
 
 **Step F. Chapter 4.** `chapters/theories.tex`: the old §4.1 "Signatures" (lines 26–320 of the
 commit) is restored and adapted in F2 and F3; the old §4.2 "Theories and models" (lines 321–540)
@@ -529,6 +639,174 @@ entries, each up to judgemental equality, and the maps between them leave the ra
 
 Below, "`V`-type" and "`M`-type" abbreviate variable type and metavariable type, that is, elements
 of `Ty_v` and of `Ty_m`.
+
+Discussion of 2026-11-29 (the user: "Two subpresheaves of types plus two universes (why not
+three) seems a bit much"; "everything looks good" after the answer below, except the question
+whether the packaged notion is standard).
+
+- The data cannot be reduced. Three levels of types are forced: signatures are contexts (top
+  level, and the sorts must be elements of a type so that a context can declare one), and
+  variables bind variables (the variable types are a class closed under their own products; in a
+  rendering of Uemura's framework the binder would range over the sorts of `type` directly). Two
+  universes, not three: a sort has two roles only (assumed; assumed and bound); the top level has
+  no type of sorts.
+- Presentation agreed in substance: three levels of types `Ty_v → Ty_m → Ty` with coercions
+  commuting with the connectives, as in Coquand's cumulative cwfs (algebraic form: Sterling,
+  arXiv 1902.08848, §§4.1–4.2, checked in the PDF: sorts `Ty_α(Γ)`, lifts `⇑`, `⇑Π(A, B) =
+  Π(⇑A, ⇑B)`, elements of a lifted type unchanged; he cites Coquand, arXiv 1810.09367), and for
+  each of the two lower levels a universe à la Tarski of its sorts. Not standard, so not to be
+  called a "universe": the pair (level, type of sorts) with a decoding that is not a bijection;
+  in the standard hierarchy the elements of the universe are exactly the types of the level
+  (Sterling §4.3). Two further differences from a cumulative cwf: the products take their domain
+  from the level below, and the universes hold sorts only.
+- Uemura has no models of his framework, on purpose (thesis, Introduction: a model of a theory as
+  "a model of the logical framework equipped with additional structure … does not coincide with
+  the usual notion of a model of a type theory"). His semantic notion is the CwR; in the proof
+  of Thm. 4.8.18 he interprets syntax in the presheaves over a CwR with Hofmann's split universe
+  `typeof_X : term_X → Type_X` (§4.8.2), which is one model in our sense, with sorts and types
+  of a level coinciding.
+- Level of detail, agreed by the user: minimal in the text (strategy, the definitions needed to
+  state the interpretation, statements, the non-routine proofs: `Syn` is a model as one
+  proposition with a table, minimality in a few lines, the hereditary case of the substitution
+  lemma, soundness), with the full proofs written and refereed in a scratch copy first and kept
+  out of the text. Open: whether the display of the GAT `def:ttos` with `lem:tos-models` and
+  `lem:mod-limits` stays (they serve only the equaliser used for uniqueness, which has a direct
+  two-line proof); the user asked what this suggestion means.
+
+Decisions of 2026-11-29, later (the user's words): "Keep the GAT presentation" (so `def:ttos`,
+`lem:tos-models`, `lem:mod-limits` stay, adapted to the three levels); "Pace: all at once" (the
+whole chapter in one go, not section by section); "The name coe is fine". The remark on atoms
+(old `rem:atoms`, which the user had completed themselves) was shown to them with a proposed
+rewording; undecided. Proposed form of `def:model`, put to the user: one commuting diagram for
+levels and sorts (`[U_v] → [U_m]` over `Ty_v → Ty_m → Ty`), products "of each level over the
+level below, the lowest over itself" as `Π : P_{ℓ⁻}(Ty_ℓ) → Ty_ℓ` commuting with `coe` plus the
+one pullback square for `lam` at the top level, and the pullback square for `Id` over the
+elements of the sorts of `U_m`; gloss: `Ty`, `Ty_m`, `Ty_v` are the types of slots, of
+metavariables and of variables, and the three products say that a slot binds metavariables, a
+metavariable binds variables and a variable binds variables.
+
+Further decisions of 2026-11-29 (the user): "Drop the atoms remark"; the whole chapter is
+written in one go; further points are discussed first. Correction of my drawing of the square for
+`Id`: its right side is `ϖ : Tm → Ty` and its bottom side the composite `coe ∘ Id` into `Ty`; the
+elements of sorts are written `Tm_El`, not `E` (which is the module of raw equations). Found
+while preparing: (a) the part of the old Chapter 4 to be restored (lines 26–320) cites
+`lem:iterated-pairing` eight times and `def:type-telescopes`, `def:iterated-pairing`,
+`def:generic-term`, `eq:iterated-stability`, so these stay in Chapter 3 at any level of detail;
+(b) `Sterling2019` and `Coquand2018` are not in `references.bib` (needed only for the sentence
+that places the levels in the literature); (c) new relative to the old proof: a model may have
+`U_v = U_m`, so the interpretation of a sort expression at `U_m` is read off the boundary of its
+head in the environment (`i` applied when the head has boundary `type`), which is the semantic
+counterpart of Incl-Tm and of `prop:sorts-of-type`; (d) the full adapted proofs should be kept
+durably, the scratchpad being volatile. Put to the user: (a) as information, (b) and (d) as
+questions, plus the defaults on omitted verifications (one sentence each, no appendix) and on
+notation (`El` and `Π` overloaded across levels, subscripts on `U` and `Ty`, `coe` silent outside
+the definition and the GAT).
+
+Decisions and checks of 2026-11-29, last round before writing. The user agreed to all defaults
+(the three auxiliary items stay; omitted verifications get one sentence each; `El`, `Π`
+overloaded, `coe` silent outside the definition and the GAT), answered "Ok." to keeping the full
+proofs in a file of the repository that is not built (`dissertation/notes/initiality-full.tex`),
+and added `Sterling2019` and `Coquand2018` to the bibliography. They asked for the definition to
+be rechecked and for the precedents of the GAT.
+
+Precedents, checked in the downloaded texts:
+
+- Kovács–Kaposi, "Large and infinitary quotient inductive-inductive types" (arXiv 2006.11736),
+  Def. 1 "Notion of model for the theory of signatures": a CwF with "a universe `U : Ty Γ` with
+  decoding `El`", an "inductive function space `Π : (a : Tm Γ U) → Ty (Γ ▷ El a) → Ty Γ`" with
+  `app`, `lam`, and "an identity type `Id : (a : Tm Γ U) → Tm Γ (El a) → Tm Γ (El a) → Tm Γ U`
+  with `Refl`, equality reflection and UIP"; "a signature is given as a typing context".
+- Kaposi–Xie (FSCD 2024, key `KaposiXie2024`), Def. 14 (first-order model of ToS: CwF with ⊤, Σ,
+  a universe `U`, `El`, "a function space with domain in U", strict equality with reflection) and
+  Def. 15 (ToS⁺: "another universe `U⁺` that is a subuniverse of `U`, i.e. `el⁺ : Tm Γ U⁺ →
+  Tm Γ U`", and "`U` is closed under functions with `U⁺`-domain" by a code `π⁺` with an
+  isomorphism `lam⁺`/`app⁺`); `U⁺` is "a new universe of sorts for which variables are allowed".
+  Def. 10 and the text after it: "a category with ℕ-many families equipped with familywise
+  Π-types, universes and a one-step upwards lifting between the families".
+- Sterling (arXiv 1902.08848), §4: a sort `Ty_α(Γ)` per level, lifts `⇑`, "pi lifting"
+  `⇑Π(A, B) = Π(⇑A, ⇑B)`, "element lifting" `El(Γ ⊢ A) = El(Γ ⊢ ⇑A)` and "context lifting" as
+  equations of sorts and objects; universes à la Russell by `El(Γ ⊢ U_α) = Ty_α(Γ)`.
+
+Assessment given to the user: the pattern (a framework's models are CwFs with a Tarski universe
+of sorts, a sub-universe of bindable sorts with an inclusion, products with restricted domain,
+identity types of elements of sorts with reflection, a signature being a context) is that of
+Kovács–Kaposi and Kaposi–Xie; the levels with strict coercions are those of Sterling. Not in
+those sources: the binder types as levels of their own instead of codes in the universes. It is
+forced by the syntax (no function sorts); following Kaposi–Xie exactly would need a syntax with
+`lam`/`app` as term formers. A model in their sense is not automatically one in ours, since they
+ask for an isomorphism of terms where we ask for the equation `coe Π(A, C) = Π(coe A, coe C)`;
+that equation is needed for `⟨_⟩ : Env(𝒟) → 𝒟` to be a morphism of models. Our GAT has no
+equations of sorts, because terms are indexed by the top level only.
+
+**Fault found on 2026-11-29 while working out the full proofs (before anything was written); the
+user had said "Go ahead."; reported to them, decision pending.** With coercions that need not be
+injective, the existence half of initiality does not go through for the calculus as it stands.
+Π-TyEq equates `[Θ]C` and `[Θ′]C′` when the entries of Θ and Θ′ are equal *as types*. In a model
+with sorts `Ty_v → Ty_m → Ty`, the product takes its binder as an element of `Ty_m`, and two
+metavariable types with the same image in `Ty` need not be equal (nor `Π(A, C)` and `Π(A′, C)`
+for them). So soundness of Π-TyEq needs: entries equal as types are equal as metavariable types,
+and hereditarily: two sorts of `type` that are equal in `Type` are equal in `type` (the converse
+of Incl-TmEq on sorts of `type`). The calculus does not give this outright; I believe it holds
+(the only equalities between sorts come by congruence from equal arguments), but a proof needs a
+generation theorem for equalities, which is the typed hereditary-substitution development we
+decided not to do. In the environment model the failure is visible as: `coe` on semantic entries
+applies `i` to the boundaries of the variable telescope, so equal images do not give equal
+metavariable entries.
+
+Options put to the user:
+- A (recommended). Subpresheaves `Ty_v ⊆ Ty_m ⊆ Ty` in place of sorts with coercions. A
+  metavariable type is then a type, so equality in `Ty` is all there is, and the calculus is
+  sound as it stands. The definition gets shorter: one `El : [U_m] → Ty_m` whose composite with
+  `i` lands in `Ty_v`; one `Π : P_m(Ty) → Ty` with `lam`, restricting to `P_v(Ty_m) → Ty_m` and
+  `P_v(Ty_v) → Ty_v`; `Id` valued in `Ty_m`; no `coe`, no commutation equations. In the GAT the
+  two subpresheaves are sorts `V(A)`, `M(A)` over a type `A` with at most one element (the device
+  of `rem:uemura-rules` for propositions), and the closure conditions are operations producing
+  their elements. The interpretation still reads the universe of a sort off its head (`U_v = U_m`
+  is possible). Semantic entries are of one kind with two hereditary predicates. For Chapter 4,
+  the levels of the presheaf model are the images of the classes of maps. This reverses the
+  user's preference of 2026-11-27 for sorts (D4) and the definition with `coe` they approved; the
+  sentence on cumulative cwfs goes (the entries `Sterling2019`, `Coquand2018` stay unused).
+- B. Keep the coercions and change Π-TyEq to compare hypotheses as environments: two new derived
+  forms `Γ ⊢ Θ ≡ Θ′ ctx` (hereditary, sorts compared in `type`) and `Γ ⊢ Θ ≡ Θ′ env`; `Syn`
+  then has three equivalence relations on variable types. Reopens §2.4.2 and §2.4.3.
+- C. Keep everything and prove the converse of Incl-TmEq on sorts of `type`; needs generation for
+  equalities.
+
+**Decision of 2026-11-29: option A** ("Option A sounds perfectly acceptable"). The model has
+subpresheaves `Ty_v ⊆ Ty_m ⊆ Ty`; this supersedes the description with coercions above and the
+user's earlier preference for sorts (D4). Before writing, the user asked for the revised
+definition, the GAT and the exact difference from the previous plan; given to them as follows.
+
+*Definition.* A natural model `(C, ϖ)` with (1) subpresheaves `Ty_v ⊆ Ty_m ⊆ Ty`, closed types
+`U_v`, `U_m`, `i : [U_v] → [U_m]`, `El : [U_m] → Ty` with image in `Ty_m` and with `El ∘ i` in
+`Ty_v`; (2) `Π : P_m(Ty) → Ty` and `lam : P_m(Tm) → Tm` forming a pullback square with `ϖ`, with
+`Π` restricting to `P_v(Ty_m) → Ty_m` and `P_v(Ty_v) → Ty_v`; (3) `Id : Tm_El ×_[U_m] Tm_El →
+Ty` with image in `Ty_m`, and `refl : Tm_El → Tm`, forming a pullback square with `ϖ` and the
+diagonal. Morphisms preserve the two subpresheaves and all operations strictly.
+
+*GAT.* Over the theory of natural models: sorts `V(A)`, `M(A)` for `A : Ty(Γ)`, each with the
+axiom that two elements are equal; `m : V(A) → M(A)`; stability `sub` for both; `U_v`, `U_m`,
+`i`, `El : Tm(Γ, U_m) → Ty(Γ)`, `el : M(El S)`, `el : V(El(i S))`; `Π : [A, p : M(A), C]`,
+`lam`, `app`; `π : V(A), M(C) → M(Π(A, C))`, `π : V(A), V(C) → V(Π(A, C))`; `Id`, `id :
+M(Id(l, r))`, `refl`, reflection, irrelevance. A model in the sense of the definition is a model
+of the GAT with `V(A)`, `M(A)` the truth values of membership; the forgetful functor records six
+sets (objects, morphisms, types, terms, variable types, metavariable types).
+
+*Soundness, checked rule by rule this time (by reasoning, not yet written):* equality of types in
+the set of interpretable judgements is equality of semantic entries, which remember the sort of a
+conclusion and the telescope of a product; so Eqn-TyEq is sound although `El` need not be
+injective, Π-TyEq is sound because a metavariable type is a type, and Incl-Tm, Incl-TmEq are
+sound through `i`, the universe of a sort expression being read off its head (a model may have
+`U_v = U_m`). Semantic entries are of one kind; "variable" and "metavariable" are hereditary
+conditions on them (a variable entry has a variable telescope and a sort in the image of `i`).
+
+*Differences from the previous plan:* no `coe`; one `El` instead of two; one `Π` with two closure
+conditions instead of three with two commutation equations; the GAT has predicates instead of
+sorts of types with actions; `lem:tos-models` identifies the two notions up to the choice of the
+one element; no sentence on cumulative cwfs (entries `Sterling2019`, `Coquand2018` unused); one
+kind of semantic entry instead of three with coercions. Unchanged: the theorem, the strategy,
+the sections, the level of detail, the GAT being displayed, the single `lam`, `Id` indexed by
+the sort, the auxiliary items kept for Chapter 4, the order of work, the file for full proofs.
 
 ### 5.2 The theorem
 
