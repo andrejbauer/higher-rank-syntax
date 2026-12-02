@@ -216,7 +216,7 @@ references, 67 pages). Contents and numbers in the build:
   sort expression `B`, Conv-Elem with the premise at `Type`; the upward Π-Tm in the proof takes
   its environment premise from inversion.
 - Remark 2.80 `rem:app`: restored, one clause added on the environment premise.
-- Proposition 2.81 `prop:sorts-of-type` (new): "A sort of `type` is declared in `type`: if
+- Proposition 2.81 `prop:sorts-of-type` (new; since 2026-12-01 Corollary 2.82 of `prop:generation`): "A sort of `type` is declared in `type`: if
   `Γ ⊢ S(t) : type`, then `S : [Θ]type ∈ Γ`", proved by minimality (the head of `S(t)[σ]` is the
   head of `σ(S)`), followed by the gloss "a sort whose head is declared in `Type` is not a sort
   of `type`, whatever its arguments, and Incl-Tm has no converse" and the consequence for
@@ -384,8 +384,15 @@ errors, 0 overfull, 0 undefined (with the two new bib entries added in the scrat
   entry by recursion on hypotheses, equational ones included; order n = rank ≤ n), remark on
   counting (order 1 = GATs without sort equations but with equational premises; order 2 =
   SOGATs; n-th order logic has order n + 1), notation convention, examples
-  `ex:categories` (1), `ex:dtt`, `ex:fol` (2), `ex:hol` (3 and n + 1), `ex:funsplit`,
+  `ex:categories` (1), `ex:dtt`, `ex:fol`, `ex:levels` (2), `ex:hol` (3 and n + 1), `ex:funsplit`,
   `ex:w-types`, `ex:ge-rules`, `ex:lambda-mu`, `ex:handlers` (3), `rem:non-examples`.
+  `ex:levels` added 2026-12-01 on the user's request ("universe levels indexed by 'external'
+  natural numbers, the kind that e.g. agda has"): `lvl : Type` with `lzero`, `lsuc`; Tarski
+  universes `U(l)` over `ty` of `ex:dtt` with code `u(l)` and Π-code `pi` (Uemura Ex. 4.6.11);
+  cites Coquand2018 §2 (Type_n(Γ), U_n for n ∈ ℕ, checked), Sterling2019 §4 (sort `lvl`, checked),
+  `AgdaManual` (entry given in chat, not in the bib). Agda docs checked: `Set ℓ` has internal
+  levels (`Level`, bound, `(ℓ : Level) → Set ℓ : Setω`); `Setωᵢ` does not support universe
+  polymorphism.
 - §4.2 `sec:cwr`: recollection, all cited and checked in the thesis text: `def:cwr` (3.2.1, 3.2.3),
   DFib_S (3.2.2, 3.1.12), `def:pi-closed` (D5), Rem. 3.2.11, 3.2.12, Gratzer–Sterling,
   `def:tt-model` (3.2.4, 3.2.5), `thm:uemura-initial` (5.4.2, 5.4.4), his Cl(T) (4.8.1, 4.8.3, 4.8.4).
@@ -410,6 +417,10 @@ errors, 0 overfull, 0 undefined (with the two new bib entries added in the scrat
   Cartmell1986, GratzerSterling2021, KaposiXie2024, Uemura2021.
 - Not yet written (next parts of step F): the universal property of Cl(Σ) (old Theorem 1), the
   concrete description of models, conservativity over SOGATs, reduction to second order, limits.
+
+*Plan of 2026-11-30 for the rest of step F*: §6.0. Part A (Lemma E, the Π-closure as a reflection)
+is approved; part B (the chapter around them, Theorems U, C, R, and the restructuring of §4.2–§4.3)
+is proposed. It replaces the sub-steps F3–F7 above by F3a (P3 in Chapter 2), F3b–F3c, F4, F5, F6.
 
 ---
 
@@ -595,9 +606,11 @@ environment premise comes from P1(1) (by Presup-Tm), so P2 now depends on P1.
 
 **P3 (generation for terms).** `Γ ⊢ x(t) : c` iff `x : [Θ]c′ ∈ Γ`, `Γ ⊢ t : Θ`, and either
 `Γ ⊢ c′[t] ≡ c`, or `c′ = type` and `c = Type`. In particular a sort expression is in `type` iff
-its head slot is declared in `type`. **[sketch]**: minimality again, for the hereditary form of
-the statement (the arguments satisfy it too); the case of substitution follows the recursion of
-hereditary substitution. The old text had no such statement.
+its head slot is declared in `type`. **[done 2026-12-01, `prop:generation`]**: minimality again,
+for the hereditary form of the statement (the arguments satisfy it too); the case of substitution
+follows the recursion of hereditary substitution. The old text had no such statement. The written
+proof also needs *good* contexts (sides of equations generated), because the upward Eqn-Tm turns
+evidence for an equation into a term equality; see `chapter4-plan.md` §4.
 
 Why it is needed. In this calculus substitution is a rule and application is admissible, so a
 derivation of `Γ ⊢ x(t) : c` may end with a substitution and then says nothing directly about the
@@ -873,6 +886,294 @@ without inspecting raw syntax.
 ---
 
 ## 6. Chapter 4: theories
+
+### 6.0 Plan of 2026-11-30: Chapter 4 around the Π-closure
+
+**The current plan for Chapter 4 is `chapter4-plan.md` (2026-12-01).** It consolidates parts A–C
+below, records the statements and the division of the work into passes, and supersedes them where
+they differ. The text below records how it was reached.
+
+*Status.* Part A records what the user approved on 2026-11-30 ("this is very good. yes, record it
+in the plan."). Part B is the plan built on it, proposed the same day on the user's request ("State
+the plan for moving forward … Try to find as conceptual a framing as possible, centered around the
+reflection and the lemma"), and awaits the user's go. Where §6.1–§6.6 differ, this section
+supersedes them; §6.7 and §6.8 stand.
+
+*Update, same day.* The user declined general models in Chapter 4: "I'd rather not ever talk about
+arbitrary models D of ToSomega". So `Env_𝒟(G)` and "sort-generated" in part B are withdrawn:
+Propositions A and B stay about `Syn`, and 𝐄(𝒞) appears only in Lemma E and in the existence half
+of the universal property. The user set the organising principle: "Pi-closed CwRs are to hogats
+what CwRs are to sogats". The statements of part B are being re-settled around it, in chat, before
+anything is written. **Part C below supersedes part B.**
+
+**C. The framework of the chapter, as settled in discussion (2026-11-30 to 2026-12-01).**
+Approved on 2026-12-01: C.1 and C.2. The user wrote: "I like both the categorical description of
+the (Pi-closed) CwR generated by Sigma …, and Pi-closure as a left biadjoint. Record both." C.3
+records the state of the discussion; the user has not yet confirmed it as a list.
+
+*C.1 The CwR presented by a theory.* Let 𝒦 be the (2,1)-category of CwRs or that of Π-closed CwRs.
+Let A be a slot with hypotheses Θ. Then the CwR of Σ.A is obtained from that of Σ by *freely
+adjoining A*: it is a bipushout in 𝒦 of `Cl(Σ) ← Cl(∂A) → Cl(A_gen)`, whose left map picks out
+the data on which A sits. The cells are the CwRs of tiny theories:
+
+| slot | boundary ∂A | generic cell A_gen | the attaching map picks |
+|---|---|---|---|
+| `[Θ]Type` | `(X : Type)` | `(X : Type, Y : [x : X] Type)` | Θ |
+| `[Θ]type` | `(X : Type)` | `(X : Type, Y : [x : X] type)` | Θ |
+| `[Θ]B` | `(X, Y)` | `(X, Y, s : [x : X] Y(x))` | the map `Θ.(x : B) → Θ` |
+| `[Θ](l =_B r)` | `(X, Y, s, s′)` | the same with the axiom `[x] s(x) = s′(x)` | l and r |
+
+Dually, `𝒦(Cl(Σ.A), 𝒞)` is the pseudo-pullback of `𝒦(Cl(Σ), 𝒞)` and `𝒦(Cl(A_gen), 𝒞)` over
+`𝒦(Cl(∂A), 𝒞)`. The cells represent `k(𝒞)`, `k(𝒞^→)`, `k(R_𝒞)`, arrows with a section, and pairs of
+equal sections, so this is exactly the list.
+
+So "Cl(Σ) is the free Π-closed CwR on Σ" means: Cl turns each slot into a cell attachment. This is a
+presentation by generators (the sort and element slots) and relations (the axioms), with the
+hypotheses as attaching data. The order of the theory decides the (2,1)-category: a slot of order
+≥ 3 is attached along an object that binds a function variable, and such objects exist only among
+Π-closed CwRs.
+
+Provenance, checked in the thesis:
+- The phrase "freely adjoining" and the notion of a free CwR generated by a diagram are Uemura's
+  (§3.2; Exs. 3.2.6–3.2.7).
+- So is the list: stated after his Prop. 4.8.4 and derived after Thm. 4.8.18 (pp. 132–133), as
+  pullback squares of groupoids.
+- His definition of Cl(T) is syntactic (Defs. 4.8.1, 4.8.3); its universal property is Thm. 4.8.18,
+  through interpretations in presheaves.
+- Ours: the bipushout form with the tiny theories as cells. It is equivalent to his squares.
+
+*C.2 The Π-closure as a left biadjoint.* `(−)^Π`, from CwRs to Π-closed CwRs, is left biadjoint to
+the inclusion. A Π-closure of 𝒞 is a morphism `η : 𝒞 → 𝒞^Π` into a Π-closed CwR such that restriction
+along η is an equivalence `CwR(𝒞^Π, 𝒟) ≃ CwR(𝒞, 𝒟)` for every Π-closed 𝒟.
+
+As a left biadjoint it preserves bipushouts, and it sends each cell of C.1 among CwRs to the
+corresponding cell among Π-closed CwRs. Hence it sends the presentation of `Cl_so(Σ)` to that of
+`Cl(Σ)`: `Cl(Σ) ≃ Cl_so(Σ)^Π`, the same presentation read in two (2,1)-categories.
+
+Existence of Π-closures for all small CwRs is not needed. It should follow from Uemura's Prop. 5.3.3,
+Π-closed CwRs being the objects local for one morphism between compact CwRs; this is not checked.
+What the argument uses is weaker: a reflection preserves those pushouts whose objects have
+reflections. This runs by induction on Σ, with Theorem 1 and the conservativity theorem supplying
+the reflections at each stage.
+
+*C.3 The results, as discussed.*
+- **Theorem 1 (free).** For every HOGAT Σ, `Cl(Σ)` is the Π-closed CwR presented by Σ. Existence
+  comes from Lemma E and Chapter 3; uniqueness from generation, which needs P3. This is the
+  technical core.
+- **Conservativity.** For a SOGAT Σ, let `Cl_so(Σ)` be the full sub-CwR of `Cl(Σ)` on the
+  environments of rank ≤ 1, with the projections of contexts of rank 0 as representable maps. Then
+  `Cl_so(Σ)` is the CwR presented by Σ.
+  - Proof: existence goes through the Yoneda embedding into presheaves, which form a Π-closed CwR,
+    and Theorem 1; uniqueness is generation.
+  - Unwound against any free CwR F on Σ, the comparison `F → Cl_so(Σ)` is full (no fewer
+    second-order terms), faithful (no new equations), and essentially surjective.
+  - The proof has the shape of normalization by evaluation: evaluate in presheaves on F, read back
+    by Yoneda, and soundness comes from uniqueness.
+  - The full sub-CwR `Cl_so(Σ) ⊆ Cl(Σ)` is trivially fully faithful. The content of the theorem is
+    the characterization.
+- **Corollaries.**
+  - `Cl(Σ) ≃ Cl_so(Σ)^Π`, by C.2.
+  - Adequacy: `Cl_so(Σ) ≃ Cl_U(T_Σ)`, since both are presented by the same slots. Only bookkeeping on
+    the slot data remains.
+- **Reduction.** `Cl(Σ) ≃ Cl(Σ_so)`, where Σ_so names the variable types bound by the slots,
+  innermost first and left to right. The proof combines the naming lemma (from Theorem 1 and Prop.
+  B) with an isomorphism in Syn given by β and η.
+- Only Syn and 𝐄(𝒞) appear as models of ToS^ω in Chapter 4. Propositions A and B stay about Syn.
+- No longer used: `Env_𝒟`, "sort-generated", the gluing argument. Σ^Π (all function types named)
+  remains only as an optional remark.
+
+**A. The two facts the chapter is organised around.**
+
+1. *Lemma E: Π-closedness is the rule of ToS^ω that variable types are closed under Π.* For a small
+   CwR 𝒞, presheaves on 𝒞 carry the structure of `def:model`: `Ty_m` and `Ty_v` are the small
+   families whose fibres over representables are Yoneda images of maps, resp. of representable
+   maps; `U_m` and `U_v` are Hofmann–Streicher universes of these; `Π` and `Id` are those of
+   presheaves. Every clause holds for every CwR except possibly the restriction
+   `Π : P_v(Ty_v) → Ty_v`, and
+
+   > 𝒞 is Π-closed iff 𝐄(𝒞) is a model of ToS^ω.
+
+   Products of metavariable types over variable types exist because representable maps are
+   exponentiable and the Yoneda embedding preserves pushforward along them; `Id` because 𝒞 has
+   equalisers. **[sketch]**, adapting the old `lem:presheaf-model` (commit `6697c98`) to two
+   universes and levels. Uemura's version in the ∞-setting (checked in the thesis): his theory of
+   type theories R∞ (Def. 6.2.18) has unit and Σ-type structures on ∂_R and a (∂_R, ∂, ∂)-Π-type
+   structure; by his Prop. 6.2.17, a further (∂_R, ∂_R, ∂_R)-Π-type structure exists iff
+   pushforwards of representable maps along representable maps are representable. So CwRs are to
+   Uemura's LF what Π-closed CwRs are to ToS^ω, and a Π-closed CwR is one whose representable maps
+   form a universe closed under 1, Σ and Π (1 and Σ: see the correction below).
+2. *The Π-closure is a reflection.*
+
+   > A *Π-closure* of a CwR 𝒞 is a morphism of CwRs η : 𝒞 → 𝒞^Π into a Π-closed CwR such that
+   > restriction along η is an equivalence `CwR(𝒞^Π, 𝒟) ≃ CwR(𝒞, 𝒟)` for every Π-closed 𝒟.
+
+   For a SOGAT, `Cl(Σ)` is the Π-closure of Uemura's syntactic CwR, conservatively; with the
+   reduction, every `Cl(Σ)` is the Π-closure of the syntactic CwR of a SOGAT. Against Π-closed
+   targets the Π-closure changes nothing. Models land in DFib_𝒮, which is not Π-closed, and there
+   it adds exactly the context extensions by function variables (`rem:hogat-models`), which a
+   completion supplies. Π-closures of arbitrary CwRs are not needed; they should exist by Uemura's
+   Prop. 5.3.3 (Π-closed CwRs are the objects local for one morphism between compact CwRs), not
+   checked.
+
+**Correction found while planning.** A morphism of CwRs out of `Cl(Σ)` sends the projections of the
+empty context and of concatenated contexts to representable maps. So the targets of the universal
+property must have identities and composites of representable maps representable; otherwise
+`Cl(())` is not initial and `Env_{𝐄(𝒞)}(1)` is not 𝒞. Proposal: a standing assumption in §4.2, "we
+consider only CwRs whose representable maps contain the identities and are closed under
+composition", which DFib_𝒮, LCCCs and Uemura's `Cl(T)` satisfy; `def:pi-closed` stays as it is.
+Uemura's Def. 3.2.1 does not require this. My reading is that his Cor. 4.8.13 uses it tacitly: the
+projection of a context of length 2 is a composite, and that of the empty context an identity.
+
+**B. The plan of the chapter.**
+
+§4.1 HOGATs: done, unchanged.
+
+§4.2 CwRs: done. Add the standing assumption; after `def:pi-closed` and its paragraph, the remark
+on Uemura's universes (A.1) and the definition of a Π-closure (A.2).
+
+§4.3 Environments: restructured from the current §4.3, with the same proofs.
+
+- *Definition.* For a model 𝒟 of ToS^ω and an object G, an *environment* over G is a telescope of
+  metavariable types and a *context* one of variable types; `Env_𝒟(G)` is the full subcategory of
+  𝒟/G on the projections of environments, and a morphism is *representable* if it is isomorphic to
+  the projection of a context. 𝒟 is *sort-generated* if every metavariable type is `Π_Δ(El(s))` or
+  `Π_Δ(Id(l, r))` for a context Δ.
+- **Proposition Env [adapts].** If 𝒟 is sort-generated, `Env_𝒟(G)` is a Π-closed CwR, with the
+  limits and pushforwards of the current `prop:cl-cwr`(1)–(5). A morphism of sort-generated models
+  F induces a morphism of CwRs `Env_𝒟(G) → Env_𝒟′(FG)`, and `g : G′ → G` one
+  `Env_𝒟(G) → Env_𝒟(G′)`, by reindexing. The proofs are those of `prop:cl-cwr` and
+  `prop:cl-pi-closed`, which use only `def:model` and `lem:telescope-pullback`, except (3), which
+  now uses sort-generation. Π-closedness is the clause `P_v(Ty_v) → Ty_v`, the CwR counterpart of
+  Lemma E. Preservation: the limits and pushforwards are built from reindexing, `Π`, `app`, `Id`.
+- `lem:telescope-pullback` unchanged; `lem:pushforward` stated for any model, proof unchanged.
+- *Definition.* `Syn` is sort-generated (`prop:syn-model`, `def:ctx-env`), and
+  `Cl(Σ) := Env_Syn(Σ)`, unpacked with the judgement forms as in the current `def:cl`.
+- `def:hogat-model` and `thm:hogat-initial` unchanged.
+
+§4.4 The universal property: new.
+
+- 𝐄(𝒞) and Lemma E. 𝐄(𝒞) is sort-generated, every small metavariable family being `El` of its
+  classifying map, and `Env_{𝐄(𝒞)}(1) ≃ 𝒞` by the Yoneda lemma. Sizes as in the old text, with a
+  second Grothendieck universe.
+- **Theorem U (`Cl(Σ)` is the free Π-closed CwR on Σ).** Let 𝒞 be a Π-closed CwR, Σ.A a HOGAT whose
+  last entry A has hypotheses Θ, and `w : Cl(Σ) → Cl(Σ.A)` the weakening.
+  0. `CwR(Cl(()), 𝒞) ≃ 1`.
+  1. If `A = [Θ]Type`, restriction along w and evaluation at the generic map
+     `g_A : Θ.(x : A(id_Θ)) → Θ` give an equivalence
+     `CwR(Cl(Σ.A), 𝒞) ≃ CwR(Cl(Σ), 𝒞) ×_{k(𝒞)} k(𝒞^→)`, the pullback being over evaluation at Θ
+     and the codomain.
+  2. If `A = [Θ]type`, the same holds with `k(R_𝒞)` in place of `k(𝒞^→)`.
+  3. If `A = [Θ]B`, the same holds with the pairs of G and a section of `G(Θ.(x : B) → Θ)`.
+  4. If `A = [Θ](l =_B r)`, restriction along w is fully faithful, with essential image the G with
+     `G(l) = G(r)`.
+
+  In words: `Cl(Σ.A)` is obtained from `Cl(Σ)` by freely adjoining, among Π-closed CwRs, an object
+  over Θ, a representable map over Θ, a section, or an equation. This is Uemura's list after his
+  Thm. 4.8.18 with "CwR" replaced by "Π-closed CwR".
+
+  *Existence* **[sketch, formal]**: by Lemma E and `thm:initiality`, a point φ of ⟦Σ⟧ in 𝐄(𝒞)
+  gives `φ_* : Cl(Σ) = Env_Syn(Σ) → Env_{𝐄(𝒞)}(⟦Σ⟧) → Env_{𝐄(𝒞)}(1) ≃ 𝒞`, by Proposition Env for
+  the interpretation and for reindexing along φ; extending φ by A is the datum on the right.
+  *Uniqueness* **[sketch; the technical core of the chapter]**: generation. Every environment is
+  an iterated extension by `Π_Δ(El(S(t)))` or `Π_Δ(Id(l, r))`, which in `Cl(Σ)` is a pushforward
+  along a context of a pullback of a generic map along an instantiation, or of an equaliser; every
+  instantiation is built from generic sections and evaluation maps. The comparison isomorphisms
+  are defined along these presentations, by induction on environments and instantiations. Needs
+  P3.
+- **Corollary (models through presheaves).** Presheaves on 𝒮 with all maps representable form a
+  Π-closed CwR, and `DFib_𝒮 → Psh(𝒮)` is a morphism of CwRs. So a model of Σ with base 𝒮 is an
+  interpretation of Σ in presheaves on 𝒮 that sends every context of Σ to a representable map,
+  that is, 𝒮 has context extension by every variable type of Σ. This replaces
+  `rem:hogat-models`. No concrete models of the examples ("I don't want to spell out models
+  concretely").
+
+§4.5 Second-order theories and the Π-closure: new. For Σ of order ≤ 2, `Cl₀(Σ) ⊆ Cl(Σ)` is the full
+sub-CwR on the environments of rank ≤ 1, with the projections of contexts of rank 0 as
+representable maps. It is closed under the limits and pushforwards of Proposition Env, and it
+contains the slot data, since the hypotheses of an entry of rank ≤ 2 have rank ≤ 1.
+
+- **Theorem C.** Let Σ have order ≤ 2.
+  1. *Adequacy.* `Cl₀(Σ)` has Uemura's universal property (his list, for every CwR), so
+     `Cl₀(Σ) ≃ Cl_U(Σ)`, his syntactic CwR of Σ read as a SOGAT.
+  2. *Π-closure, conservatively.* The inclusion `η : Cl₀(Σ) → Cl(Σ)` is a Π-closure, and it is
+     fully faithful.
+  3. *Models.* Restriction along η sends models of Σ to Uemura's models of Σ on the same base,
+     faithfully on morphisms and fully faithfully on 2-morphisms. Up to equivalence, its image
+     consists of the models whose base has context extension by function variables and of the
+     morphisms that preserve these extensions.
+  4. *Completion.* Every Uemura model ℳ over 𝒮 maps to the restriction of a model ℳ̂ of Σ, by a
+     morphism that is fully faithful on bases and bijective on elements. The base of ℳ̂ is the
+     closure of the representables in presheaves on 𝒮 under the missing context extensions.
+  5. *Syntax.* The two initial models agree on contexts of rank 0: there they have the same terms
+     and the same equations.
+
+  Proofs **[sketch]**. (1) Existence goes through the Yoneda embedding `y : 𝒞 → Psh(𝒞)`, a fully
+  faithful morphism into a Π-closed CwR: Theorem U gives `G : Cl(Σ) → Psh(𝒞)`, whose restriction
+  to `Cl₀(Σ)` lands in the image of y, since that image is closed under finite limits and under
+  pushforward along y of representable maps. Uniqueness is the generation of Theorem U,
+  restricted. Adequacy is then formal from Uemura's Thm. 4.8.18. (2) Formal from Theorem U and
+  (1): the two lists have the same clauses, and η matches the generic data. Full faithfulness holds
+  by definition; its content is (1). (3) The corollary of §4.4 for both sides, and (2): a Uemura
+  model extends uniquely to `Cl(Σ) → Psh(𝒮)`, which is a model iff it sends the function contexts
+  to representable maps. (4) As the old Theorem 2(4), §6.5. (5) From (2) and `thm:hogat-initial`.
+
+§4.6 Reduction to second order: reframed.
+
+- **Lemma N (naming).** Let Σ′ extend Σ by `F : [Φ]type` with `lam`, `app`, β and η naming a
+  variable type `[Δ]K` over Σ.Φ (as in §6.6). Then the weakening `Cl(Σ) → Cl(Σ′)` is an
+  equivalence. Proof **[sketch]**: by Theorem U, extending an interpretation in a Π-closed 𝒞 to Σ′
+  is choosing a representable map over `G(Φ)` with an isomorphism to the pushforward
+  `G(Φ.(f : [Δ]K) → Φ)`, which is representable because 𝒞 is Π-closed: a contractible choice. So
+  restriction along the weakening is an equivalence for every Π-closed 𝒞, and both CwRs are
+  Π-closed. This is the place where the Π-closedness of the targets does the work, and it is the
+  precise form of Uemura's Rem. 3.2.12.
+- **Theorem R.** Naming the variable types that the slots of Σ bind, innermost first, gives a HOGAT
+  Σ₂ of order ≤ 2 with `Cl(Σ) ≃ Cl(Σ₂)`. Hence `Cl(Σ) ≃ Cl_U(Σ₂)^Π`: every HOGAT presents the
+  Π-closure of the syntactic CwR of a SOGAT, and `Mod(Σ) ≃ Mod(Σ₂)`.
+- Optional (D8): the countable form with Σ^Π (§6.6), whose `Cl_U(Σ^Π)` is already Π-closed, so
+  that our models of Σ are exactly Uemura's models of Σ^Π.
+
+§4.7 Limits of the framework: optional (D10), as §6.7.
+
+**What changes in the written text.** Before `def:pi-closed`: the standing assumption; after it,
+the remark on Uemura's universes and the definition of a Π-closure. `def:cl` becomes the
+definition of `Env_𝒟(G)` for every model, with `Cl(Σ) := Env_Syn(Σ)` and the current unpacking. The
+bridge paragraph after `lem:telescope-pullback` gets shorter, environments and contexts being
+defined once. `lem:pushforward` is stated for any model. `prop:cl-cwr` and `prop:cl-pi-closed`
+become one proposition with the same proofs. `rem:hogat-models` becomes the corollary of §4.4 and
+Theorem C(3). The chapter introduction states the two facts of A in two sentences.
+
+**Order of work.**
+
+- F3a: P3, the full generation for applications, in Chapter 2 §2.4.3. D3 said "only if Chapter 4
+  needs it", and Theorem U needs it. Proposed: proved by minimality, as `prop:sorts-of-type`.
+- F3b: §4.2–§4.3 restructured.
+- F3c: §4.4.
+- F4: §4.5.
+- F5: §4.6.
+- F6: §4.7, if wanted.
+
+Each part is written in a scratch copy, built and checked, then followed by a consistency pass.
+
+**Obligations.** For Chapter 4 these replace rows 4–11 of §7.
+
+| Statement | Mark | Remark |
+|---|---|---|
+| Proposition Env | adapts | the proofs of `prop:cl-cwr` and `prop:cl-pi-closed` |
+| Lemma E, `Env_{𝐄(𝒞)}(1) ≃ 𝒞` | sketch | the old `lem:presheaf-model` |
+| Theorem U, existence | sketch | formal from Lemma E, Proposition Env and `thm:initiality` |
+| Theorem U, uniqueness (generation) | sketch | the technical core; needs P3 |
+| P3 | sketch | Chapter 2 |
+| Theorem C(1) | sketch | through presheaves on 𝒞 |
+| Theorem C(2), (5) | formal | from Theorem U and C(1) |
+| Theorem C(3), (4) | sketch | |
+| Lemma N, Theorem R | sketch | from Theorem U |
+
+**Open, for the user.**
+
+- (a) Where P3 goes: Chapter 2 by minimality (recommended), or a corollary of Chapter 3.
+- (b) Names: `Env_𝒟(G)`, "sort-generated", Theorems U, C, R.
+- (c) The standing assumption on representable maps, above.
 
 ### 6.1 Categories with representable maps
 
@@ -1194,7 +1495,7 @@ framework.
 | # | Statement | Mark | Remark |
 |---|---|---|---|
 | 1 | L2, P1, P2 | done | step D, 2026-11-29: Lemma 2.76, Proposition 2.77, Corollary 2.78, Proposition 2.79 |
-| 2 | P3, generation for terms | head form done; full form sketch | head form is Proposition 2.81; the full form (a typed counterpart of `lem:substitution`) only if Chapter 4 needs it |
+| 2 | P3, generation for terms | done | Pass 1 of `chapter4-plan.md`, 2026-12-01: Proposition 2.81 `prop:generation`, full proof in the text; the head form is now its Corollary 2.82 (`prop:sorts-of-type`, label kept) |
 | 3 | Theorem 0 | adapts | step E; long but mechanical |
 | 4 | Proposition 6.2, 6.3 | sketch | step F2 |
 | 5 | The model 𝐄(𝒞) | sketch | strictness through Hofmann's splitting |
@@ -1207,6 +1508,9 @@ framework.
 
 Theorem 1 is the critical item: Theorems 2 and 3 and the concrete description of models all rest
 on it.
+
+*2026-11-30:* for Chapter 4, rows 4–11 are superseded by the obligations table of §6.0, where
+Theorem U plays the role of Theorem 1 and Theorems C and R those of Theorems 2 and 3.
 
 ---
 

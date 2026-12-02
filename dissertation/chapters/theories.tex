@@ -23,6 +23,14 @@
 \providecommand{\Cl}{\mathsf{Cl}}
 \providecommand{\CwR}{\mathsf{CwR}}
 \providecommand{\DFib}{\mathsf{DFib}}
+\providecommand{\Inh}{\mathrm{Inh}}
+\providecommand{\Jdg}{\mathrm{Jdg}}
+\providecommand{\CJ}{\mathrm{J}}
+\providecommand{\core}{\mathrm{k}}
+\providecommand{\jsort}{\mathsf{sort}}
+\providecommand{\jrsort}{\mathsf{rsort}}
+\providecommand{\jel}{\mathsf{el}}
+\providecommand{\jeq}{\mathsf{eq}}
 
 A theory, in this dissertation, is a context of $\ToS^\omega$ up to judgemental equality. In this chapter we introduce these theories and their examples (\cref{sec:hogats}), recall Uemura's categories with representable maps (\cref{sec:cwr}), and give every theory a category with representable maps, whose models are the models of the theory (\cref{sec:semantics}).
 
@@ -88,6 +96,16 @@ Judgementally equal entries have the same rank, by \cref{prop:inversion}(2) and 
     \[
         \mathsf{exE} : [p : \mathsf{prf}(\mathsf{ex}(\varphi)),\ d : [x : \mathsf{i},\ h : \mathsf{prf}(\varphi(x))]\,\mathsf{prf}(\chi)]\,\mathsf{prf}(\chi).
     \]
+\end{example}
+
+\begin{example}[Universe levels]\label{ex:levels}
+    Dependent type theory with a hierarchy of universes à la Tarski, indexed by levels, is the HOGAT of order~2 presented by the entries of \cref{ex:dtt} and
+    \begin{align*}
+        \mathsf{lvl} &: \mathsf{Type}, \qquad \mathsf{lzero} : \mathsf{lvl}, \qquad \mathsf{lsuc} : [l : \mathsf{lvl}]\,\mathsf{lvl},\\
+        \mathsf{U} &: [l : \mathsf{lvl}]\,\mathsf{ty}, \qquad \mathsf{El} : [a : \mathsf{tm}(\mathsf{U}(l))]\,\mathsf{ty}, \qquad \mathsf{u} : [l : \mathsf{lvl}]\,\mathsf{tm}(\mathsf{U}(\mathsf{lsuc}(l))),\\
+        \mathsf{pi} &: [a : \mathsf{tm}(\mathsf{U}(l)),\ b : [x : \mathsf{tm}(\mathsf{El}(a))]\,\mathsf{tm}(\mathsf{U}(l))]\,\mathsf{tm}(\mathsf{U}(l)),
+    \end{align*}
+    with the axioms $[l]\ \mathsf{El}(\mathsf{u}(l)) = \mathsf{U}(l)$ and $[a, b]\ \mathsf{El}(\mathsf{pi}(a, b)) = \Pi(\mathsf{El}(a), \{x\}\,\mathsf{El}(b(x)))$: the universe $\mathsf{U}(l)$ of level $l$ has a code in the universe of the next level, and it is closed under $\Pi$, as in~\cite[Ex.~4.6.11]{Uemura2021}. Since $\mathsf{lvl}$ is declared in $\mathsf{Type}$, it is not a sort of $\mathsf{type}$ (\cref{prop:sorts-of-type}), so no variable is a level: a level is assumed, as by the metavariable $l$ above, but never bound. The levels are thus external, like the index $n$ of a hierarchy with one universe $U_n$ for each natural number $n$~\cite[\S2]{Coquand2018}; the numeral $\mathsf{lsuc}^n(\mathsf{lzero})$ stands for $n$. With the levels as indices, as in $U_n$, the slots would be infinitely many, as Uemura's symbols may be but the entries of a context may not (\cref{rem:uemura-rules}); the sort $\mathsf{lvl}$, like the sort of levels of Sterling~\cite[\S4]{Sterling2019}, makes them finitely many. Were $\mathsf{lvl}$ declared in $\mathsf{type}$, levels could be variables and be bound, as by a product over levels $\Pi_{\mathsf{lvl}} : [B : [l : \mathsf{lvl}]\,\mathsf{ty}]\,\mathsf{ty}$, which is not well formed here (\cref{rem:non-examples}). Agda's universes $\mathsf{Set}\,\ell$ are indexed by levels of this kind, the elements of a type $\mathsf{Level}$ over which its products range, and its universes $\mathsf{Set}\omega_i$ by external ones~\cite{AgdaManual}.
 \end{example}
 
 The remaining examples have order at least~3.
@@ -175,17 +193,23 @@ The remaining examples have order at least~3.
 
 We recall Uemura's framework for the semantics of type theories~\cite[Chs.~3 and~5]{Uemura2021}. A morphism $f : Y \to X$ of a category $\cat{C}$ with finite limits is \emph{exponentiable} if the pullback functor $f^* : \cat{C}/X \to \cat{C}/Y$ has a right adjoint $f_*$, the \emph{pushforward} along $f$.
 
-\begin{definition}[{\cite[Defs.~3.2.1 and~3.2.3]{Uemura2021}}]\label{def:cwr}
-    A \emph{category with representable maps}, or \emph{CwR}, is a category $\cat{C}$ with finite limits together with a class of exponentiable morphisms, the \emph{representable maps}, that is stable under pullback along arbitrary morphisms. A \emph{morphism} of CwRs is a functor that preserves finite limits, representable maps and pushforwards along representable maps. A \emph{type theory} is a small CwR.
+\begin{definition}[{\cite[Defs.~2.3.21, 3.2.1 and~3.2.3]{Uemura2021}}]\label{def:cwr}
+    A \emph{category with representable maps}, or \emph{CwR}, is a category $\cat{C}$ with finite limits together with a class of exponentiable morphisms, the \emph{representable maps}, that contains the identities and is closed under composition and under pullback along arbitrary morphisms. A \emph{morphism} of CwRs is a functor that preserves finite limits, representable maps and pushforwards along representable maps. A \emph{type theory} is a small CwR.
 \end{definition}
 
-CwRs, their morphisms and the natural isomorphisms between these form a $(2,1)$-category $\CwR$. For a category $\cat{S}$, the category $\DFib_{\cat{S}}$ of discrete fibrations over $\cat{S}$ is a CwR in which a map is representable if it has a right adjoint as a functor~\cite[Ex.~3.2.2 and Def.~3.1.12]{Uemura2021}; under the equivalence of $\DFib_{\cat{S}}$ with presheaves on $\cat{S}$, these are the representable natural transformations of \cref{def:representable}, by \cref{lem:right-adjoint}(3). Under this equivalence, a map of discrete fibrations over a functor $F : \cat{S} \to \cat{S}'$, from a discrete fibration $X$ over $\cat{S}$ to one $X'$ over $\cat{S}'$, is a natural transformation $X \to F^*X'$, where $F^*$ is restriction of presheaves along $F$, $(F^*X')(\Gamma) = X'(F\Gamma)$.
+CwRs, their morphisms and the natural isomorphisms between these form a $(2,1)$-category $\CwR$, with groupoids of morphisms $\CwR(\cat{C}, \cat{D})$. For a category $\cat{S}$, the category $\DFib_{\cat{S}}$ of discrete fibrations over $\cat{S}$ is a CwR in which a map is representable if it has a right adjoint as a functor~\cite[Ex.~3.2.2 and Def.~3.1.12]{Uemura2021}; under the equivalence of $\DFib_{\cat{S}}$ with presheaves on $\cat{S}$, these are the representable natural transformations of \cref{def:representable}, by \cref{lem:right-adjoint}(3). Under this equivalence, a map of discrete fibrations over a functor $F : \cat{S} \to \cat{S}'$, from a discrete fibration $X$ over $\cat{S}$ to one $X'$ over $\cat{S}'$, is a natural transformation $X \to F^*X'$, where $F^*$ is restriction of presheaves along $F$, $(F^*X')(\Gamma) = X'(F\Gamma)$.
 
 \begin{definition}\label{def:pi-closed}
     A CwR is \emph{$\Pi$-closed} if the pushforward of a representable map along a representable map is representable.
 \end{definition}
 
 Uemura does not require this of a CwR, since it fails in $\DFib_{\cat{S}}$ unless $\cat{S}$ is locally cartesian closed~\cite[Rem.~3.2.11]{Uemura2021}. Binding a variable is pushing forward along the representable map that extends a context by it~\cite[Rem.~3.2.12]{Uemura2021}, so a variable that binds variables, such as $f : [x : A]\,B$, extends a context by the pushforward of one representable map along another. Gratzer and Sterling~\cite{GratzerSterling2021} propose locally cartesian closed categories, which have all pushforwards, for type theories with such variables; a $\Pi$-closed CwR has the pushforwards along representable maps only, and those of representable maps are again representable.
+
+\begin{definition}\label{def:pi-closure}
+    A \emph{$\Pi$-closure} of a CwR $\cat{C}$ is a morphism of CwRs $\eta : \cat{C} \to \cat{C}^{\Pi}$ into a $\Pi$-closed CwR such that, for every $\Pi$-closed CwR $\cat{D}$, the functor $\CwR(\cat{C}^{\Pi}, \cat{D}) \to \CwR(\cat{C}, \cat{D})$, $G \mapsto G \circ \eta$, is an equivalence of groupoids.
+\end{definition}
+
+A $\Pi$-closure of $\cat{C}$ is unique up to an equivalence under $\cat{C}$, and where $\Pi$-closures exist, they are the values of a left biadjoint to the inclusion of the $\Pi$-closed CwRs into $\CwR$.
 
 \begin{definition}\label{def:beck-chevalley}
     Let $F : \cat{S} \to \cat{S}'$ be a functor, let $f : X \to Y$ be a representable natural transformation of presheaves on $\cat{S}$ and $f' : X' \to Y'$ one of presheaves on $\cat{S}'$, and let $g : X \to F^*X'$ and $h : Y \to F^*Y'$ be natural transformations such that the square of presheaves on $\cat{S}$
@@ -229,6 +253,78 @@ The morphism in the condition is the component at $(\Gamma, A)$ of the mate of t
 \end{theorem}
 
 Uemura's second-order generalised algebraic theories are presented in a logical framework whose variables have representable types and bind no variables~\cite[\S\S4.3 and~4.5]{Uemura2021}. The syntactic CwR $\Cl(T)$ of such a theory $T$ has the finite environments over $T$ as objects and the instantiations up to judgemental equality as morphisms~\cite[Def.~4.8.1]{Uemura2021}, and its representable maps are the morphisms isomorphic to projections of contexts~\cite[Def.~4.8.3 and Prop.~4.8.4]{Uemura2021}.
+
+For an object $\Theta$ of a CwR $\cat{C}$, the slice $\cat{C}/\Theta$ is a CwR in which a morphism is representable if it is representable in $\cat{C}$~\cite[\S5.3.1]{Uemura2021}; it is $\Pi$-closed if $\cat{C}$ is, its pushforwards being computed in $\cat{C}$.
+
+\begin{definition}\label{def:judgements}
+    Let $\cat{C}$ be a CwR with terminal object $1$. The set $\CJ(\cat{C})$ of \emph{closed judgements} of $\cat{C}$ consists of the symbols $\jsort$ and $\jrsort$, a symbol $\jel(B)$ for every object $B$, and a symbol $\jeq(l, r)$ for every pair of global elements $l, r : 1 \to B$ of an object $B$. For $J \in \CJ(\cat{C})$, the groupoid $\Inh_{\cat{C}}(J)$ of \emph{inhabitants} of $J$ is
+    \begin{align*}
+        \Inh_{\cat{C}}(\jsort) &\coloneqq \core(\cat{C}), & \Inh_{\cat{C}}(\jel(B)) &\coloneqq \cat{C}(1, B),\\
+        \Inh_{\cat{C}}(\jrsort) &\coloneqq \core_{\mathrm{r}}(\cat{C}), & \Inh_{\cat{C}}(\jeq(l, r)) &\coloneqq \{\ast \mid l = r\},
+    \end{align*}
+    where $\core(\cat{C})$ is the groupoid of objects of $\cat{C}$ and their isomorphisms, $\core_{\mathrm{r}}(\cat{C})$ is its full subgroupoid on the objects $X$ for which $X \to 1$ is representable, and sets are discrete groupoids. The set of \emph{judgements} of $\cat{C}$ is
+    \[
+        \Jdg(\cat{C}) \coloneqq \coprod_{\Theta \in \Ob(\cat{C})} \CJ(\cat{C}/\Theta),
+    \]
+    whose elements we write as pairs $(\Theta, J)$, and $\Inh_{\cat{C}}(\Theta, J) \coloneqq \Inh_{\cat{C}/\Theta}(J)$.
+\end{definition}
+
+As $\id_\Theta$ is terminal in $\cat{C}/\Theta$, the inhabitants of $(\Theta, \jsort)$ are the morphisms $q : X \to \Theta$, with the isomorphisms over $\Theta$, those of $(\Theta, \jrsort)$ are the representable such $q$, and, for an object $p : B \to \Theta$ of $\cat{C}/\Theta$, those of $(\Theta, \jel(p))$ are the sections of $p$, while $(\Theta, \jeq(l, r))$, for sections $l$ and $r$ of $p$, has the inhabitant $\ast$ iff $l = r$.
+
+\begin{definition}\label{def:jdg-action}
+    A morphism of CwRs $F : \cat{C} \to \cat{D}$ induces the function
+    \[
+        \Jdg(F) : \Jdg(\cat{C}) \to \Jdg(\cat{D})
+    \]
+    given, for $\Theta \in \Ob(\cat{C})$, an object $p : B \to \Theta$ of $\cat{C}/\Theta$ and sections $l$ and $r$ of $p$, by
+    \begin{align*}
+        \Jdg(F)(\Theta, \jsort) &\coloneqq (F\Theta, \jsort), & \Jdg(F)(\Theta, \jel(p)) &\coloneqq (F\Theta, \jel(Fp)),\\
+        \Jdg(F)(\Theta, \jrsort) &\coloneqq (F\Theta, \jrsort), & \Jdg(F)(\Theta, \jeq(l, r)) &\coloneqq (F\Theta, \jeq(Fl, Fr)),
+    \end{align*}
+    and, for every $j \in \Jdg(\cat{C})$, the functor
+    \[
+        F_j : \Inh_{\cat{C}}(j) \to \Inh_{\cat{D}}(\Jdg(F)(j))
+    \]
+    given by $F_j(q) \coloneqq Fq$, $F_j(\varphi) \coloneqq F\varphi$, $F_j(s) \coloneqq Fs$ and $F_j(\ast) \coloneqq \ast$, for a morphism $q$ into $\Theta$, an isomorphism $\varphi$ over $\Theta$ and a section $s$ of $p$. We write $F(j) \coloneqq \Jdg(F)(j)$ and $F(y) \coloneqq F_j(y)$ for $y \in \Inh_{\cat{C}}(j)$.
+\end{definition}
+
+The functors $F_j$ are well defined, as $F$ preserves representable maps, sections and equalities; and $\Jdg(G \circ F) = \Jdg(G) \circ \Jdg(F)$ and $(G \circ F)_j = G_{F(j)} \circ F_j$ for a morphism of CwRs $G : \cat{D} \to \cat{E}$.
+
+\begin{definition}\label{def:transport}
+    Let $\alpha : F \cong F'$ be an isomorphism between morphisms of CwRs $F, F' : \cat{C} \to \cat{D}$, and let $j = (\Theta, J) \in \Jdg(\cat{C})$. Then $\alpha$ induces the isomorphism of groupoids
+    \[
+        \alpha_* : \Inh_{\cat{D}}(F(j)) \to \Inh_{\cat{D}}(F'(j))
+    \]
+    given by
+    \[
+        \alpha_*(q) \coloneqq \alpha_\Theta \circ q, \qquad \alpha_*(\varphi) \coloneqq \varphi, \qquad \alpha_*(s) \coloneqq \alpha_B \circ s \circ \alpha_\Theta^{-1}, \qquad \alpha_*(\ast) \coloneqq \ast,
+    \]
+    for a morphism $q$ into $F\Theta$, an isomorphism $\varphi$ over $F\Theta$, and, if $J = \jel(p)$ with $p : B \to \Theta$, a section $s$ of $Fp$.
+\end{definition}
+
+By the naturality of $\alpha$, $\alpha_*(s)$ is a section of $F'p$, and $F'l = F'r$ if $Fl = Fr$; moreover, $(\beta \circ \alpha)_* = \beta_* \circ \alpha_*$ and $(\id_F)_* = \id$.
+
+\begin{definition}\label{def:pairs}
+    Let $\cat{C}$ and $\cat{D}$ be CwRs and $j \in \Jdg(\cat{C})$. The groupoid $\CwR(\cat{C}, \cat{D}) \ltimes j$ has as objects the pairs $(F, y)$ of a morphism $F : \cat{C} \to \cat{D}$ and an inhabitant $y \in \Inh_{\cat{D}}(F(j))$, and as morphisms $(F, y) \to (F', y')$ the pairs $(\alpha, \varphi)$ of an isomorphism $\alpha : F \cong F'$ and a morphism $\varphi : \alpha_*(y) \to y'$ of $\Inh_{\cat{D}}(F'(j))$, with identities $(\id_F, \id_y)$ and composition $(\beta, \psi) \circ (\alpha, \varphi) \coloneqq (\beta \circ \alpha, \psi \circ \beta_*(\varphi))$.
+\end{definition}
+
+\begin{definition}\label{def:restriction}
+    Let $i : \cat{C} \to \cat{C}'$ be a morphism of CwRs, $j = (\Theta, J) \in \Jdg(\cat{C})$ and $x \in \Inh_{\cat{C}'}(i(j))$. For every CwR $\cat{D}$, the pair $(i, x)$ induces the functor
+    \[
+        (i, x)^* : \CwR(\cat{C}', \cat{D}) \to \CwR(\cat{C}, \cat{D}) \ltimes j
+    \]
+    given by $(i, x)^*(G) \coloneqq (G \circ i, G(x))$ and, for an isomorphism $\beta : G \cong G'$, by $(i, x)^*(\beta) \coloneqq (\beta i, \beta_x)$. Here $\beta i : G \circ i \cong G' \circ i$ is the whiskering of $\beta$, and $\beta_x : (\beta i)_*(G(x)) \to G'(x)$ is the component $\beta_X : GX \to G'X$ if $J \in \{\jsort, \jrsort\}$ and $x$ is $q : X \to i\Theta$, and the identity otherwise, in which case $(\beta i)_*(G(x)) = G'(x)$ by the naturality of $\beta$.
+\end{definition}
+
+\begin{definition}\label{def:indeterminate}
+    Let $j$ be a judgement of a CwR $\cat{C}$, $i : \cat{C} \to \cat{C}'$ a morphism of CwRs, and $x \in \Inh_{\cat{C}'}(i(j))$. If $\cat{C}$ and $\cat{C}'$ are $\Pi$-closed and the functor $(i, x)^*$ of \cref{def:restriction} is an equivalence of groupoids for every $\Pi$-closed CwR $\cat{D}$, then $(i, x)$ \emph{adjoins an indeterminate} $x : j$ to $\cat{C}$, and we write $\cat{C}' = \cat{C}\langle x : j \rangle$. If $(i, x)^*$ is an equivalence for every CwR $\cat{D}$, then $(i, x)$ adjoins $x : j$ \emph{among CwRs}.
+\end{definition}
+
+By its universal property, $\cat{C}\langle x : j \rangle$ is unique up to an equivalence under $\cat{C}$ that preserves $x$. For an object $X$ of a CwR $\cat{C}$, the pullback functor $X^* : \cat{C} \to \cat{C}/X$ and the section $\delta_X$ of $X^*(X \to 1)$ given by the diagonal of $X$ adjoin an indeterminate among CwRs~\cite[Prop.~5.3.2]{Uemura2021}:
+\[
+    \cat{C}/X = \cat{C}\langle \delta_X : (1, \jel(X \to 1)) \rangle.
+\]
+This is the counterpart for CwRs of the functional completeness of the polynomial categories of Lambek and Scott, which are obtained by adjoining an indeterminate $1 \to X$~\cite[Part~I]{LambekScott1986}. Uemura's universal property of $\Cl(T)$~\cite[Thm.~4.8.18]{Uemura2021} is of the same kind: by the items~2, 3 and~6 of the list following it, a symbol of $T$ with hypotheses $\Phi$, declared in $\mathsf{Type}$, in $\mathsf{type}$ or in a type $K$, adjoins among CwRs an indeterminate of the judgement $(\Phi, \jsort)$, $(\Phi, \jrsort)$, respectively $(\Phi, \jel(p_K))$ of the syntactic CwR of the symbols before it, where $p_K : \Phi.K \to \Phi$ is the projection.
 
 \section{Semantics}
 \label{sec:semantics}
@@ -314,7 +410,6 @@ Pushforwards along projections of contexts are given by the products of $\Syn$.
         \item Every morphism $g : \Theta \to \Phi$ is isomorphic, in the slice over $\Phi$, to $p_\Psi : \Phi.\Psi \to \Phi$ for an environment $\Psi$ over $\Sigma.\Phi$.
         \item For a context $\Delta$ over $\Sigma.\Phi$ and an environment $\Psi$ over $\Sigma.\Phi.\Delta$, the pushforward of $p_\Psi : \Phi.\Delta.\Psi \to \Phi.\Delta$ along $p_\Delta$ is $p_{\PiT_\Delta\Psi} : \Phi.\PiT_\Delta\Psi \to \Phi$, with $\PiT_\Delta\Psi$ as in \cref{lem:pushforward}(2) for $\Gamma = \Sigma.\Phi$.
     \end{enumerate}
-    Its representable maps contain the identities and are closed under composition.
 \end{proposition}
 
 \begin{proof}
@@ -330,7 +425,7 @@ Pushforwards along projections of contexts are given by the products of $\Syn$.
 
     (5) Let $h : \Theta \to \Phi$ be an object of the slice $\Cl(\Sigma)/\Phi$. By (2), its pullback along $p_\Delta$ is $h^{+\Delta} : \Theta.\Delta[h] \to \Phi.\Delta$, and the pullback of a morphism $k : h \circ k \to h$ of $\Cl(\Sigma)/\Phi$ is $k^{+\Delta[h]}$. The morphisms $h \to p_{\PiT_\Delta\Psi}$ of $\Cl(\Sigma)/\Phi$ are the morphisms $v$ of $\Syn$ with $p \circ v = h$, and the morphisms $h^{+\Delta} \to p_\Psi$ of $\Cl(\Sigma)/\Phi.\Delta$ are the morphisms $u$ with $p_\Psi \circ u = h^{+\Delta}$; by \cref{lem:pushforward}(2) these correspond bijectively, naturally in $h$. As $\PiT_\Delta\Psi$ is an environment, $p_{\PiT_\Delta\Psi}$ is an object of $\Cl(\Sigma)/\Phi$, and it represents the functor that sends $h$ to the set of morphisms from the pullback of $h$ along $p_\Delta$ to $p_\Psi$. By (4), every object of $\Cl(\Sigma)/\Phi.\Delta$ is isomorphic to some $p_\Psi$, so pullback along $p_\Delta$ has a right adjoint, whose value at $p_\Psi$ is $p_{\PiT_\Delta\Psi}$.
 
-    The representable maps are stable under pullback by (2), as $\Delta[f]$ is a context, and they are exponentiable by (5), exponentiability being invariant under isomorphism of arrows. So $\Cl(\Sigma)$ is a CwR. Finally, $p_{()}$ is an identity, and a composable pair of representable maps is isomorphic, by (2), to a pair $p_\Delta$, $p_{\Delta'}$ for a context $\Delta'$ over $\Sigma.\Phi.\Delta$, whose composite is $p_{\Delta \concat \Delta'}$.
+    The representable maps contain the identities, as $p_{()}$ is an identity, and they are closed under composition, as a composable pair of them is isomorphic, by (2), to a pair $p_\Delta$, $p_{\Delta'}$ for a context $\Delta'$ over $\Sigma.\Phi.\Delta$, whose composite is $p_{\Delta \concat \Delta'}$. They are stable under pullback by (2), as $\Delta[f]$ is a context, and they are exponentiable by (5), exponentiability being invariant under isomorphism of arrows. So $\Cl(\Sigma)$ is a CwR.
 \end{proof}
 
 \begin{proposition}\label{prop:cl-pi-closed}
@@ -340,6 +435,43 @@ Pushforwards along projections of contexts are given by the products of $\Syn$.
 \begin{proof}
     Let $r$ and $s$ be representable maps with the codomain of $s$ the domain of $r$. Representable maps being closed under isomorphism, and pushforwards along isomorphic arrows being isomorphic, we may assume that $r = p_\Delta : \Phi.\Delta \to \Phi$ for a context $\Delta$ over $\Sigma.\Phi$. Then $s$ is isomorphic in the category of arrows to some $p_{\Delta'} : \Phi'.\Delta' \to \Phi'$, by an isomorphism whose component $c : \Phi.\Delta \to \Phi'$ at the codomains is an isomorphism, so in the slice over $\Phi.\Delta$ it is isomorphic to the pullback of $p_{\Delta'}$ along $c$, which is $p_{\Delta'[c]}$ by \cref{prop:cl-cwr}(2), with $\Delta'[c]$ a context over $\Sigma.\Phi.\Delta$. By \cref{prop:cl-cwr}(5), the pushforward of $s$ along $r$ is isomorphic to $p_{\PiT_\Delta(\Delta'[c])}$, and $\PiT_\Delta(\Delta'[c])$ is a context by \cref{lem:pushforward}(2). So it is representable.
 \end{proof}
+
+\begin{lemma}\label{lem:weakening}
+    Let $\Sigma'.A$ be a HOGAT. Reindexing along the projection $p_A : \Sigma'.A \to \Sigma'$ of $\Syn$ is a morphism of CwRs, the \emph{weakening}
+    \[
+        w_A : \Cl(\Sigma') \to \Cl(\Sigma'.A), \qquad \Phi \mapsto \Phi[p_A],
+    \]
+    which sends a morphism $f : \Phi \to \Psi$ to the unique morphism $w_A f$ over $\Sigma'.A$ with $p_A^{+\Psi} \circ w_A f = f \circ p_A^{+\Phi}$.
+\end{lemma}
+
+\begin{proof}
+    By \cref{lem:telescope-pullback}(1), $w_A$ is the restriction of the pullback functor $\Syn/\Sigma' \to \Syn/\Sigma'.A$ along $p_A$, which preserves limits, being right adjoint to composition with $p_A$; and $\Phi[p_A]$ is an environment by \cref{lem:ctx-env}(2). The finite limits of $\Cl(\Sigma')$ in \cref{prop:cl-cwr}(1)--(3) are limits in $\Syn/\Sigma'$, as their proofs show, so $w_A$ preserves finite limits. It sends the projection $p_\Delta$ of a context $\Delta$ over $\Sigma'.\Phi$ to the projection of the context $\Delta[p_A^{+\Phi}]$, by \cref{lem:ctx-env}(2) for variable contexts, and the pushforward $p_{\PiT_\Delta\Psi}$ of \cref{prop:cl-cwr}(5) to the pushforward $p_{\PiT_{\Delta'}\Psi'}$ for the reindexed telescopes $\Delta'$ and $\Psi'$, as the construction of $\PiT_\Delta\Psi$ and $\ev$ in \cref{lem:pushforward}(2) is stable under reindexing, by \cref{lem:pushforward}(1).
+\end{proof}
+
+\begin{definition}\label{def:entry-judgement}
+    Let $A = [\Theta]C$ be the last entry of a HOGAT $\Sigma'.A$, and, if $C$ is not an equation, let $x$ be the slot that $A$ declares. The \emph{judgement} of $A$ is $j_A \coloneqq (\Theta, J_A) \in \Jdg(\Cl(\Sigma'))$, and its \emph{generic inhabitant} is $\tilde\nu_A \in \Inh_{\Cl(\Sigma'.A)}(w_A(j_A))$, where
+    \begin{alignat*}{3}
+        J_A &\coloneqq \jsort, &\qquad \tilde\nu_A &\coloneqq p_{\eta(x)} &\qquad &\text{if } C = \mathsf{Type},\\
+        J_A &\coloneqq \jrsort, & \tilde\nu_A &\coloneqq p_{\eta(x)} & &\text{if } C = \mathsf{type},\\
+        J_A &\coloneqq \jel(p_B), & \tilde\nu_A &\coloneqq \langle \id, \eta(x) \rangle & &\text{if } C \text{ is a sort expression } B,\\
+        J_A &\coloneqq \jeq(\langle \id, l \rangle, \langle \id, r \rangle), & \tilde\nu_A &\coloneqq \ast & &\text{if } C \text{ is an equation } l =_B r.
+    \end{alignat*}
+\end{definition}
+
+This is well defined. By \cref{cor:entries}, $\Theta$ is an environment over $\Sigma'$, hence an object of $\Cl(\Sigma')$. If $C$ is $B$ or $l =_B r$, then $\Sigma'.\Theta \vdash B : \mathsf{Type}$, so that $p_B : \Theta.B \to \Theta$ is an object of $\Cl(\Sigma')/\Theta$, and $\Sigma'.\Theta \vdash l : B$ and $\Sigma'.\Theta \vdash r : B$, so that $\langle \id, l \rangle$ and $\langle \id, r \rangle$ are sections of $p_B$ (\cref{lem:telescope-pullback}(2)). By \cref{lem:telescopes}(3), $x : [\Theta[p_A]]\,C[p_A^{+\Theta}] \in \Sigma'.A$, so $\Sigma'.A.\Theta[p_A] \vdash \eta(x) : C[p_A^{+\Theta}]$ by \cref{prop:tos-admissible}. Hence $p_{\eta(x)} : \Theta[p_A].\eta(x) \to \Theta[p_A]$ is an object of $\Cl(\Sigma'.A)/w_A\Theta$, the projection of a context if $C = \mathsf{type}$ (\cref{def:ctx-env}), and $\langle \id, \eta(x) \rangle$ is a section of $p_{B[p_A^{+\Theta}]} = w_A p_B$. If $C$ is an equation, then $\Sigma'.A.\Theta[p_A] \vdash \star : (l =_B r)[p_A^{+\Theta}]$ by \cref{prop:tos-admissible} and \textsc{$\Pi$-Tm}, so $l[p_A^{+\Theta}]$ and $r[p_A^{+\Theta}]$ are judgementally equal by \textsc{Eqn-Tm}, and $w_A\langle \id, l \rangle = w_A\langle \id, r \rangle$.
+
+\begin{definition}\label{def:freely-generated}
+    A HOGAT $\Sigma$ \emph{freely generates} $\Cl(\Sigma)$ if $\Sigma = ()$, or $\Sigma = \Sigma'.A$ for a HOGAT $\Sigma'$ that freely generates $\Cl(\Sigma')$ and such that $(w_A, \tilde\nu_A)$ adjoins an indeterminate to $\Cl(\Sigma')$:
+    \[
+        \Cl(\Sigma'.A) = \Cl(\Sigma')\langle \tilde\nu_A : j_A \rangle \eqqcolon \Cl(\Sigma')\langle A \rangle.
+    \]
+\end{definition}
+
+An environment over the empty HOGAT $()$ is empty, as there are no expressions over the empty context, so $\Cl(())$ is the terminal category; for every CwR $\cat{D}$, the groupoid $\CwR(\Cl(()), \cat{D})$ is then that of the terminal objects of $\cat{D}$, which is contractible, identities being representable. Hence, if $\Sigma$ has the entries $A_1, \ldots, A_n$ and freely generates $\Cl(\Sigma)$, then
+\[
+    \Cl(\Sigma) = \Cl(())\langle A_1 \rangle \cdots \langle A_n \rangle
+\]
+is obtained from the initial $\Pi$-closed CwR by adjoining an indeterminate for each entry of $\Sigma$.
 
 \begin{definition}\label{def:hogat-model}
     A \emph{model} of a HOGAT $\Sigma$ is a model of the type theory $\Cl(\Sigma)$, and a \emph{morphism} of models of $\Sigma$ is a morphism of models of $\Cl(\Sigma)$ (\cref{def:tt-model}); they form the $(2,1)$-category $\Mod(\Sigma) \coloneqq \Mod(\Cl(\Sigma))$.
