@@ -31,8 +31,16 @@
 \providecommand{\jrsort}{\mathsf{rsort}}
 \providecommand{\jel}{\mathsf{el}}
 \providecommand{\jeq}{\mathsf{eq}}
+\providecommand{\Uv}{\Univ_{\mathsf{v}}}
+\providecommand{\Um}{\Univ_{\mathsf{m}}}
+\providecommand{\Pm}{P_{\mathsf{m}}}
+\providecommand{\Pv}{P_{\mathsf{v}}}
+\providecommand{\Clso}{\Cl_{\mathsf{so}}}
+\providecommand{\ClU}{\Cl^{\mathrm{U}}}
+\providecommand{\utr}{\mathrm{tr}}
+\providecommand{\Sso}{\Sigma_{\mathsf{so}}}
 
-A theory, in this dissertation, is a context of $\ToS^\omega$ up to judgemental equality. In this chapter we introduce these theories and their examples (\cref{sec:hogats}), recall Uemura's categories with representable maps (\cref{sec:cwr}), and give every theory a category with representable maps, whose models are the models of the theory (\cref{sec:semantics}).
+A theory, in this dissertation, is a context of $\ToS^\omega$ up to judgemental equality. In this chapter we introduce these theories and their examples (\cref{sec:hogats}), recall Uemura's categories with representable maps (\cref{sec:cwr}), and give every theory a category with representable maps, whose models are the models of the theory (\cref{sec:semantics}) and which the theory freely generates (\cref{sec:universal}).
 
 \section{Higher-order generalised algebraic theories}
 \label{sec:hogats}
@@ -47,11 +55,11 @@ A theory, in this dissertation, is a context of $\ToS^\omega$ up to judgemental 
 
 By \cref{cor:entries}, an entry of a presentation of a HOGAT declares a sort, of $\mathsf{Type}$ or of $\mathsf{type}$, or an element of a sort, or is an \emph{axiom}, an equation between two elements of a sort; in each case its hypotheses form an environment over the preceding entries. They are metavariables, which stand for elements of sorts and may bind variables, and equations.
 
-\begin{definition}\label{def:rank}
-    The \emph{rank} of an entry $[\Theta]C$ is $0$ if $\Theta = ()$, and otherwise one more than the largest rank of an entry of $\Theta$. The rank of a HOGAT is the largest rank of its entries, and a HOGAT is \emph{of order $n$} if its rank is at most $n$.
+\begin{definition}\label{def:order}
+    The \emph{order} of an entry $[\Theta]C$ is $0$ if $\Theta = ()$, and otherwise one more than the largest order of an entry of $\Theta$. A HOGAT is \emph{of order $n$} if its entries have order at most $n$.
 \end{definition}
 
-Judgementally equal entries have the same rank, by \cref{prop:inversion}(2) and induction, so the rank of a HOGAT does not depend on its presentation. For a slot entry whose hypotheses include no equations, the rank is the rank of its arity (\cref{def:arities}). Read as the simple type $\Theta_1 \to \cdots \to \Theta_k \to C$, an entry has as its rank the order of this type, the base types having order~$0$ and $A \to B$ the larger of the order of $A$ plus one and the order of $B$. The HOGATs of order~1 bind no variables: they are the generalised algebraic theories~\cite{Cartmell1986}, without equations between sorts, but with equations allowed among the premises of an operation. Those of order~2 bind variables of sorts only, as do the second-order generalised algebraic theories of Uemura~\cite[\S4.5]{Uemura2021} and of Kaposi and Xie~\cite{KaposiXie2024}. In logic the order is counted from the variables that are quantified over: the quantifier of $n$-th order logic binds variables of rank $n - 1$ and has rank $n + 1$ (\cref{ex:hol}).
+Judgementally equal entries have the same order, by \cref{prop:inversion}(2) and induction, so whether a HOGAT is of order~$n$ does not depend on its presentation. For a slot entry whose hypotheses include no equations, the order is the order of its arity (\cref{def:arities}). Read as the simple type $\Theta_1 \to \cdots \to \Theta_k \to C$, an entry has the order of this type, the base types having order~$0$ and $A \to B$ the larger of the order of $A$ plus one and the order of $B$. The HOGATs of order~1 bind no variables: they are the generalised algebraic theories~\cite{Cartmell1986}, without equations between sorts, but with equations allowed among the premises of an operation. Those of order~2 bind variables of sorts only, as do the second-order generalised algebraic theories of Uemura~\cite[\S4.5]{Uemura2021} and of Kaposi and Xie~\cite{KaposiXie2024}. In logic the order is counted from the variables that are quantified over: the quantifier of $n$-th order logic binds variables of order $n - 1$ and has order $n + 1$ (\cref{ex:hol}).
 
 \begin{notation}
     We write presentations of HOGATs with named slots, as in \cref{ex:ctx-env}: an entry declaring a slot $\mathsf{c}$ is written $\mathsf{c} : [x_1 : A_1, \ldots, x_k : A_k]\,C$, and an axiom $[\Theta](l =_B r)$ is written $[\Theta]\ l = r$. Hypotheses that are determined by the others, or by the conclusion, are left implicit, together with the corresponding arguments. As in \cref{ex:layers}, $\{y\}\,t$ is an argument $t$ in which the slot $y$ is bound, and a variable or metavariable passed as an argument stands for its $\eta$-expansion (\cref{rem:normal-forms}).
@@ -79,7 +87,7 @@ Judgementally equal entries have the same rank, by \cref{prop:inversion}(2) and 
         \lambda &: [b : [x : \mathsf{tm}(A)]\,\mathsf{tm}(B(x))]\,\mathsf{tm}(\Pi(A, B)),\\
         \mathsf{ap} &: [t : \mathsf{tm}(\Pi(A, B)),\ a : \mathsf{tm}(A)]\,\mathsf{tm}(B(a)),
     \end{align*}
-    with the axioms $[b, a]\ \mathsf{ap}(\lambda(b), a) = b(a)$ and $[t]\ \lambda(\{x\}\,\mathsf{ap}(t, x)) = t$. As $\mathsf{tm}$ is declared in $\mathsf{type}$, $(x : \mathsf{tm}(A))$ is a variable context, so the metavariables $B$ and $b$, of rank~1, bind a variable, and $\Pi$ and $\lambda$ have rank~2.
+    with the axioms $[b, a]\ \mathsf{ap}(\lambda(b), a) = b(a)$ and $[t]\ \lambda(\{x\}\,\mathsf{ap}(t, x)) = t$. As $\mathsf{tm}$ is declared in $\mathsf{type}$, $(x : \mathsf{tm}(A))$ is a variable context, so the metavariables $B$ and $b$, of order~1, bind a variable, and $\Pi$ and $\lambda$ have order~2.
 \end{example}
 
 \begin{example}[First-order logic]\label{ex:fol}
@@ -117,9 +125,9 @@ The remaining examples have order at least~3.
         \mathsf{all}_2\mathsf{I} &: [d : [X : [x : \mathsf{i}]\,\mathsf{o}]\,\mathsf{prf}(\varphi(X))]\,\mathsf{prf}(\mathsf{all}_2(\varphi)),\\
         \mathsf{all}_2\mathsf{E} &: [p : \mathsf{prf}(\mathsf{all}_2(\varphi)),\ \psi : [x : \mathsf{i}]\,\mathsf{o}]\,\mathsf{prf}(\varphi(\psi)).
     \end{align*}
-    As $\mathsf{o}$ is declared in $\mathsf{type}$, $[x : \mathsf{i}]\,\mathsf{o}$ is a variable type, of rank~1, so the predicate variable $X$ can be bound; the metavariable $\varphi$ has rank~2, and the theory has order~3. In $\mathsf{all}_2\mathsf{E}$ the bound predicate is instantiated by a formula $\psi$ with a free individual, and once $\varphi$ and $\psi$ are instantiated, $\varphi(\psi)$ is computed by hereditary substitution (\cref{def:action}): the rule includes the comprehension principle, obtained as substitution.
+    As $\mathsf{o}$ is declared in $\mathsf{type}$, $[x : \mathsf{i}]\,\mathsf{o}$ is a variable type, of order~1, so the predicate variable $X$ can be bound; the metavariable $\varphi$ has order~2, and the theory has order~3. In $\mathsf{all}_2\mathsf{E}$ the bound predicate is instantiated by a formula $\psi$ with a free individual, and once $\varphi$ and $\psi$ are instantiated, $\varphi(\psi)$ is computed by hereditary substitution (\cref{def:action}): the rule includes the comprehension principle, obtained as substitution.
 
-    More generally, the relational types $P_0 \coloneqq \mathsf{i}$ and $P_{k+1} \coloneqq [X : P_k]\,\mathsf{o}$ are variable types, $P_k$ of rank~$k$. The quantifier $\mathsf{all}_n : [\varphi : [X : P_{n-1}]\,\mathsf{o}]\,\mathsf{o}$, with the rules obtained from those of $\mathsf{all}_2$ by replacing $[x : \mathsf{i}]\,\mathsf{o}$ with $P_{n-1}$, binds variables of rank $n - 1$ and has rank $n + 1$. So $n$-th order logic~\cite[Part~II]{Takeuti1987}, with the quantifiers $\mathsf{all}_1 = \mathsf{all}, \ldots, \mathsf{all}_n$, is a HOGAT of order $n + 1$, and every order occurs.
+    More generally, the relational types $P_0 \coloneqq \mathsf{i}$ and $P_{k+1} \coloneqq [X : P_k]\,\mathsf{o}$ are variable types, $P_k$ of order~$k$. The quantifier $\mathsf{all}_n : [\varphi : [X : P_{n-1}]\,\mathsf{o}]\,\mathsf{o}$, with the rules obtained from those of $\mathsf{all}_2$ by replacing $[x : \mathsf{i}]\,\mathsf{o}$ with $P_{n-1}$, binds variables of order $n - 1$ and has order $n + 1$. So $n$-th order logic~\cite[Part~II]{Takeuti1987}, with the quantifiers $\mathsf{all}_1 = \mathsf{all}, \ldots, \mathsf{all}_n$, is a HOGAT of order $n + 1$, and every order occurs.
 \end{example}
 
 \begin{example}[Elimination of $\Pi$ by splitting]\label{ex:funsplit}
@@ -129,7 +137,7 @@ The remaining examples have order at least~3.
         &d : [f : [x : \mathsf{tm}(A)]\,\mathsf{tm}(B(x))]\,\mathsf{tm}(C(\lambda(f))),\\
         &t : \mathsf{tm}(\Pi(A, B))]\,\mathsf{tm}(C(t)),
     \end{align*}
-    with the axiom $[C, d, b]\ \mathsf{funsplit}(C, d, \lambda(b)) = d(b)$. The premise $d$ makes ``a higher order assumption, an assumption in which an assumption is made''~\cite[\S7.2]{NordstromPeterssonSmith1990}: it binds the function variable $f$, of rank~1, so $\mathsf{funsplit}$ has rank~3, whereas $\mathsf{ap}$ has rank~1.
+    with the axiom $[C, d, b]\ \mathsf{funsplit}(C, d, \lambda(b)) = d(b)$. The premise $d$ makes ``a higher order assumption, an assumption in which an assumption is made''~\cite[\S7.2]{NordstromPeterssonSmith1990}: it binds the function variable $f$, of order~1, so $\mathsf{funsplit}$ has order~3, whereas $\mathsf{ap}$ has order~1.
 \end{example}
 
 \begin{example}[Well-founded trees]\label{ex:w-types}
@@ -142,7 +150,7 @@ The remaining examples have order at least~3.
         &\qquad\hphantom{d : [} h : [y : \mathsf{tm}(B(a))]\,\mathsf{tm}(C(f(y)))]\,\mathsf{tm}(C(\mathsf{sup}(a, f))),\\
         &\qquad w : \mathsf{tm}(\mathsf{W}(A, B))]\,\mathsf{tm}(C(w)),
     \end{align*}
-    with the axiom $[C, d, a, f]\ \mathsf{wrec}(C, d, \mathsf{sup}(a, f)) = d(a, f, \{y\}\,\mathsf{wrec}(C, d, f(y)))$. The minor premise $d$ binds the function variable $f$ and the induction hypothesis $h$, both of rank~1, so $\mathsf{wrec}$ has rank~3. This is the example by which Uemura~\cite[Rem.~3.2.12]{Uemura2021} and Gratzer and Sterling~\cite{GratzerSterling2021} motivate higher-order variable binding; in the presence of $\Pi$-types, $f$ and $h$ can be replaced by variables of sorts, and the eliminator has rank~2. The Brouwer ordinals, with a limit constructor $\mathsf{lim} : [f : [n : \mathsf{tm}(\mathsf{N})]\,\mathsf{tm}(\mathsf{O})]\,\mathsf{tm}(\mathsf{O})$ of rank~2 and their eliminator of rank~3, are a special case.
+    with the axiom $[C, d, a, f]\ \mathsf{wrec}(C, d, \mathsf{sup}(a, f)) = d(a, f, \{y\}\,\mathsf{wrec}(C, d, f(y)))$. The minor premise $d$ binds the function variable $f$ and the induction hypothesis $h$, both of order~1, so $\mathsf{wrec}$ has order~3. This is the example by which Uemura~\cite[Rem.~3.2.12]{Uemura2021} and Gratzer and Sterling~\cite{GratzerSterling2021} motivate higher-order variable binding; in the presence of $\Pi$-types, $f$ and $h$ can be replaced by variables of sorts, and the eliminator has order~2. The Brouwer ordinals, with a limit constructor $\mathsf{lim} : [f : [n : \mathsf{tm}(\mathsf{N})]\,\mathsf{tm}(\mathsf{O})]\,\mathsf{tm}(\mathsf{O})$ of order~2 and their eliminator of order~3, are a special case.
 \end{example}
 
 \begin{example}[Generalised elimination rules]\label{ex:ge-rules}
@@ -150,7 +158,7 @@ The remaining examples have order at least~3.
     \[
         \mathsf{impGE} : [p : \mathsf{prf}(\mathsf{imp}(\varphi, \psi)),\ d : [r : [h : \mathsf{prf}(\varphi)]\,\mathsf{prf}(\psi)]\,\mathsf{prf}(\chi)]\,\mathsf{prf}(\chi),
     \]
-    with the axiom $[e, d]\ \mathsf{impGE}(\mathsf{impI}(e), d) = d(e)$: a derivation from the assumed rule $r$ is reduced by substituting for $r$ the derivation $e$ of the premise of the introduction. The assumed rule $r$ is a variable of rank~1, so $\mathsf{impGE}$ has rank~3.
+    with the axiom $[e, d]\ \mathsf{impGE}(\mathsf{impI}(e), d) = d(e)$: a derivation from the assumed rule $r$ is reduced by substituting for $r$ the derivation $e$ of the premise of the introduction. The assumed rule $r$ is a variable of order~1, so $\mathsf{impGE}$ has order~3.
 \end{example}
 
 \begin{example}[The $\lambda\mu$-calculus]\label{ex:lambda-mu}
@@ -159,7 +167,7 @@ The remaining examples have order at least~3.
         \mathsf{tm} &: \mathsf{type}, \qquad \mathsf{cmd} : \mathsf{type}, \qquad \mathsf{ap} : [t, u : \mathsf{tm}]\,\mathsf{tm}, \qquad \lambda : [b : [x : \mathsf{tm}]\,\mathsf{tm}]\,\mathsf{tm},\\
         \mu &: [c : [\alpha : [x : \mathsf{tm}]\,\mathsf{cmd}]\,\mathsf{cmd}]\,\mathsf{tm},
     \end{align*}
-    with the axioms $[b, u]\ \mathsf{ap}(\lambda(b), u) = b(u)$, of $\beta$-reduction, and $[c, u]\ \mathsf{ap}(\mu(c), u) = \mu(\{\beta\}\, c(\{x\}\,\beta(\mathsf{ap}(x, u))))$, of structural reduction, in which the name $\alpha$ is replaced by the function $\{x\}\,\beta(\mathsf{ap}(x, u))$ by hereditary substitution. The metavariable $c$ has rank~2, so $\mu$ has rank~3.
+    with the axioms $[b, u]\ \mathsf{ap}(\lambda(b), u) = b(u)$, of $\beta$-reduction, and $[c, u]\ \mathsf{ap}(\mu(c), u) = \mu(\{\beta\}\, c(\{x\}\,\beta(\mathsf{ap}(x, u))))$, of structural reduction, in which the name $\alpha$ is replaced by the function $\{x\}\,\beta(\mathsf{ap}(x, u))$ by hereditary substitution. The metavariable $c$ has order~2, so $\mu$ has order~3.
 \end{example}
 
 \begin{example}[Effect handlers]\label{ex:handlers}
@@ -175,7 +183,7 @@ The remaining examples have order at least~3.
         [r, h, v]\ \mathsf{handle}(\mathsf{ret}(v), r, h) = r(v),\\
         [r, h, v, k]\ \mathsf{handle}(\mathsf{op}(v, k), r, h) = h(v, \{y\}\,\mathsf{handle}(k(y), r, h)).
     \end{gather*}
-    The clause $h$ binds the continuation $k$, a variable of rank~1, so $\mathsf{handle}$ has rank~3.
+    The clause $h$ binds the continuation $k$, a variable of order~1, so $\mathsf{handle}$ has order~3.
 \end{example}
 
 \begin{remark}[Non-examples]\label{rem:non-examples}
@@ -252,7 +260,7 @@ The morphism in the condition is the component at $(\Gamma, A)$ of the mate of t
     Every type theory $\cat{T}$ has an initial model $I(\cat{T})$. Its base category is the full subcategory $\cat{T}_r$ of $\cat{T}$ on the objects $x$ for which $x \to 1$ is representable, and $I(\cat{T})(y)$ is the discrete fibration $\cat{T}_r/y$ over $\cat{T}_r$, for an object $y$ of $\cat{T}$.
 \end{theorem}
 
-Uemura's second-order generalised algebraic theories are presented in a logical framework whose variables have representable types and bind no variables~\cite[\S\S4.3 and~4.5]{Uemura2021}. The syntactic CwR $\Cl(T)$ of such a theory $T$ has the finite environments over $T$ as objects and the instantiations up to judgemental equality as morphisms~\cite[Def.~4.8.1]{Uemura2021}, and its representable maps are the morphisms isomorphic to projections of contexts~\cite[Def.~4.8.3 and Prop.~4.8.4]{Uemura2021}.
+Uemura's second-order generalised algebraic theories are presented in a logical framework whose variables have representable types and bind no variables~\cite[\S\S4.3 and~4.5]{Uemura2021}. The syntactic CwR $\ClU(T)$ of such a theory $T$, written $\Cl(T)$ by Uemura, has the finite environments over $T$ as objects and the instantiations up to judgemental equality as morphisms~\cite[Def.~4.8.1]{Uemura2021}, and its representable maps are the morphisms isomorphic to projections of contexts~\cite[Def.~4.8.3 and Prop.~4.8.4]{Uemura2021}.
 
 For an object $\Theta$ of a CwR $\cat{C}$, the slice $\cat{C}/\Theta$ is a CwR in which a morphism is representable if it is representable in $\cat{C}$~\cite[\S5.3.1]{Uemura2021}; it is $\Pi$-closed if $\cat{C}$ is, its pushforwards being computed in $\cat{C}$.
 
@@ -317,14 +325,14 @@ By the naturality of $\alpha$, $\alpha_*(s)$ is a section of $F'p$, and $F'l = F
 \end{definition}
 
 \begin{definition}\label{def:indeterminate}
-    Let $j$ be a judgement of a CwR $\cat{C}$, $i : \cat{C} \to \cat{C}'$ a morphism of CwRs, and $x \in \Inh_{\cat{C}'}(i(j))$. If $\cat{C}$ and $\cat{C}'$ are $\Pi$-closed and the functor $(i, x)^*$ of \cref{def:restriction} is an equivalence of groupoids for every $\Pi$-closed CwR $\cat{D}$, then $(i, x)$ \emph{adjoins an indeterminate} $x : j$ to $\cat{C}$, and we write $\cat{C}' = \cat{C}\langle x : j \rangle$. If $(i, x)^*$ is an equivalence for every CwR $\cat{D}$, then $(i, x)$ adjoins $x : j$ \emph{among CwRs}.
+    Let $j$ be a judgement of a CwR $\cat{C}$, $i : \cat{C} \to \cat{C}'$ a morphism of CwRs, and $x \in \Inh_{\cat{C}'}(i(j))$. If $\cat{C}$ and $\cat{C}'$ are $\Pi$-closed and the functor $(i, x)^*$ of \cref{def:restriction} is an equivalence of groupoids for every $\Pi$-closed CwR $\cat{D}$, then $(i, x)$ \emph{adjoins an indeterminate} $x : j$ to $\cat{C}$, and we write $\cat{C}' = \cat{C}\langle\!\langle x : j \rangle\!\rangle$. If $(i, x)^*$ is an equivalence for every CwR $\cat{D}$, then $(i, x)$ adjoins $x : j$ \emph{among CwRs}, and we write $\cat{C}' = \cat{C}\langle x : j \rangle$.
 \end{definition}
 
-By its universal property, $\cat{C}\langle x : j \rangle$ is unique up to an equivalence under $\cat{C}$ that preserves $x$. For an object $X$ of a CwR $\cat{C}$, the pullback functor $X^* : \cat{C} \to \cat{C}/X$ and the section $\delta_X$ of $X^*(X \to 1)$ given by the diagonal of $X$ adjoin an indeterminate among CwRs~\cite[Prop.~5.3.2]{Uemura2021}:
+By their universal properties, $\cat{C}\langle\!\langle x : j \rangle\!\rangle$ and $\cat{C}\langle x : j \rangle$ are unique up to an equivalence under $\cat{C}$ that preserves $x$. For an object $X$ of a CwR $\cat{C}$, the pullback functor $X^* : \cat{C} \to \cat{C}/X$ and the section $\delta_X$ of $X^*(X \to 1)$ given by the diagonal of $X$ adjoin an indeterminate among CwRs~\cite[Prop.~5.3.2]{Uemura2021}:
 \[
     \cat{C}/X = \cat{C}\langle \delta_X : (1, \jel(X \to 1)) \rangle.
 \]
-This is the counterpart for CwRs of the functional completeness of the polynomial categories of Lambek and Scott, which are obtained by adjoining an indeterminate $1 \to X$~\cite[Part~I]{LambekScott1986}. Uemura's universal property of $\Cl(T)$~\cite[Thm.~4.8.18]{Uemura2021} is of the same kind: by the items~2, 3 and~6 of the list following it, a symbol of $T$ with hypotheses $\Phi$, declared in $\mathsf{Type}$, in $\mathsf{type}$ or in a type $K$, adjoins among CwRs an indeterminate of the judgement $(\Phi, \jsort)$, $(\Phi, \jrsort)$, respectively $(\Phi, \jel(p_K))$ of the syntactic CwR of the symbols before it, where $p_K : \Phi.K \to \Phi$ is the projection.
+This is the counterpart for CwRs of the functional completeness of the polynomial categories of Lambek and Scott, which are obtained by adjoining an indeterminate $1 \to X$~\cite[Part~I]{LambekScott1986}. Uemura's universal property of $\ClU(T)$~\cite[Thm.~4.8.18]{Uemura2021} is of the same kind: by the items~2, 3 and~6 of the list following it, a symbol of $T$ with hypotheses $\Phi$, declared in $\mathsf{Type}$, in $\mathsf{type}$ or in a type $K$, adjoins among CwRs an indeterminate of the judgement $(\Phi, \jsort)$, $(\Phi, \jrsort)$, respectively $(\Phi, \jel(p_K))$ of the syntactic CwR of the symbols before it, where $p_K : \Phi.K \to \Phi$ is the projection.
 
 \section{Semantics}
 \label{sec:semantics}
@@ -437,15 +445,15 @@ Pushforwards along projections of contexts are given by the products of $\Syn$.
 \end{proof}
 
 \begin{lemma}\label{lem:weakening}
-    Let $\Sigma'.A$ be a HOGAT. Reindexing along the projection $p_A : \Sigma'.A \to \Sigma'$ of $\Syn$ is a morphism of CwRs, the \emph{weakening}
+    Let $\sigma : \Sigma_1 \to \Sigma_2$ be a morphism of $\Syn$ between HOGATs. Reindexing along $\sigma$ is a morphism of CwRs
     \[
-        w_A : \Cl(\Sigma') \to \Cl(\Sigma'.A), \qquad \Phi \mapsto \Phi[p_A],
+        \sigma^* : \Cl(\Sigma_2) \to \Cl(\Sigma_1), \qquad \Phi \mapsto \Phi[\sigma],
     \]
-    which sends a morphism $f : \Phi \to \Psi$ to the unique morphism $w_A f$ over $\Sigma'.A$ with $p_A^{+\Psi} \circ w_A f = f \circ p_A^{+\Phi}$.
+    which sends a morphism $f : \Phi \to \Psi$ to the unique morphism $\sigma^* f$ over $\Sigma_1$ with $\sigma^{+\Psi} \circ \sigma^* f = f \circ \sigma^{+\Phi}$; and $(\sigma \circ \tau)^* = \tau^* \circ \sigma^*$ for a morphism $\tau : \Sigma_0 \to \Sigma_1$. For a HOGAT $\Sigma'.A$, with projection $p_A : \Sigma'.A \to \Sigma'$, the \emph{weakening} is $w_A \coloneqq p_A^* : \Cl(\Sigma') \to \Cl(\Sigma'.A)$.
 \end{lemma}
 
 \begin{proof}
-    By \cref{lem:telescope-pullback}(1), $w_A$ is the restriction of the pullback functor $\Syn/\Sigma' \to \Syn/\Sigma'.A$ along $p_A$, which preserves limits, being right adjoint to composition with $p_A$; and $\Phi[p_A]$ is an environment by \cref{lem:ctx-env}(2). The finite limits of $\Cl(\Sigma')$ in \cref{prop:cl-cwr}(1)--(3) are limits in $\Syn/\Sigma'$, as their proofs show, so $w_A$ preserves finite limits. It sends the projection $p_\Delta$ of a context $\Delta$ over $\Sigma'.\Phi$ to the projection of the context $\Delta[p_A^{+\Phi}]$, by \cref{lem:ctx-env}(2) for variable contexts, and the pushforward $p_{\PiT_\Delta\Psi}$ of \cref{prop:cl-cwr}(5) to the pushforward $p_{\PiT_{\Delta'}\Psi'}$ for the reindexed telescopes $\Delta'$ and $\Psi'$, as the construction of $\PiT_\Delta\Psi$ and $\ev$ in \cref{lem:pushforward}(2) is stable under reindexing, by \cref{lem:pushforward}(1).
+    By \cref{lem:telescope-pullback}(1), $\sigma^*$ is pullback along $\sigma$, of the projections of the telescopes over $\Sigma_2$; it preserves their limits in $\Syn/\Sigma_2$, as the morphisms $h \to \sigma^* p_\Phi$ of $\Syn/\Sigma_1$ correspond, naturally in $p_\Phi$, to the morphisms $\sigma \circ h \to p_\Phi$ of $\Syn/\Sigma_2$; and $\Phi[\sigma]$ is an environment by \cref{lem:ctx-env}(2). The finite limits of $\Cl(\Sigma_2)$ in \cref{prop:cl-cwr}(1)--(3) are limits in $\Syn/\Sigma_2$, as their proofs show, so $\sigma^*$ preserves finite limits. It sends the projection $p_\Delta$ of a context $\Delta$ over $\Sigma_2.\Phi$ to the projection of the context $\Delta[\sigma^{+\Phi}]$, by \cref{lem:ctx-env}(2) for variable contexts, and the pushforward $p_{\PiT_\Delta\Psi}$ of \cref{prop:cl-cwr}(5) to the pushforward $p_{\PiT_{\Delta'}\Psi'}$ for the reindexed telescopes $\Delta'$ and $\Psi'$, as the construction of $\PiT_\Delta\Psi$ and $\ev$ in \cref{lem:pushforward}(2) is stable under reindexing, by \cref{lem:pushforward}(1). Finally, $\Phi[\sigma][\tau] = \Phi[\sigma \circ \tau]$ and $(\sigma \circ \tau)^{+\Phi} = \sigma^{+\Phi} \circ \tau^{+\Phi[\sigma]}$ (\cref{lem:telescope-pullback}), which gives $(\sigma \circ \tau)^* = \tau^* \circ \sigma^*$ on objects and, by the uniqueness of $\sigma^* f$, on morphisms.
 \end{proof}
 
 \begin{definition}\label{def:entry-judgement}
@@ -463,13 +471,13 @@ This is well defined. By \cref{cor:entries}, $\Theta$ is an environment over $\S
 \begin{definition}\label{def:freely-generated}
     A HOGAT $\Sigma$ \emph{freely generates} $\Cl(\Sigma)$ if $\Sigma = ()$, or $\Sigma = \Sigma'.A$ for a HOGAT $\Sigma'$ that freely generates $\Cl(\Sigma')$ and such that $(w_A, \tilde\nu_A)$ adjoins an indeterminate to $\Cl(\Sigma')$:
     \[
-        \Cl(\Sigma'.A) = \Cl(\Sigma')\langle \tilde\nu_A : j_A \rangle \eqqcolon \Cl(\Sigma')\langle A \rangle.
+        \Cl(\Sigma'.A) = \Cl(\Sigma')\langle\!\langle \tilde\nu_A : j_A \rangle\!\rangle \eqqcolon \Cl(\Sigma')\langle\!\langle A \rangle\!\rangle.
     \]
 \end{definition}
 
 An environment over the empty HOGAT $()$ is empty, as there are no expressions over the empty context, so $\Cl(())$ is the terminal category; for every CwR $\cat{D}$, the groupoid $\CwR(\Cl(()), \cat{D})$ is then that of the terminal objects of $\cat{D}$, which is contractible, identities being representable. Hence, if $\Sigma$ has the entries $A_1, \ldots, A_n$ and freely generates $\Cl(\Sigma)$, then
 \[
-    \Cl(\Sigma) = \Cl(())\langle A_1 \rangle \cdots \langle A_n \rangle
+    \Cl(\Sigma) = \Cl(())\langle\!\langle A_1 \rangle\!\rangle \cdots \langle\!\langle A_n \rangle\!\rangle
 \]
 is obtained from the initial $\Pi$-closed CwR by adjoining an indeterminate for each entry of $\Sigma$.
 
@@ -485,8 +493,304 @@ is obtained from the initial $\Pi$-closed CwR by adjoining an indeterminate for 
     By \cref{prop:cl-cwr}, $\Cl(\Sigma)$ is a type theory, and \cref{thm:uemura-initial} applies. An environment $\Phi$ lies in its base category iff $p_\Phi : \Phi \to ()$ is representable, that is, isomorphic to some $p_\Delta : \Phi'.\Delta \to \Phi'$; then $\Phi'$ is isomorphic to the terminal object $()$, and the pullback of $p_\Delta$ along an isomorphism $() \to \Phi'$ is the projection of a context over $\Sigma$ isomorphic to $\Phi$, by \cref{prop:cl-cwr}(2). The fibre of $\Cl(\Sigma)_r/\Phi$ over $\Delta$ is the set of morphisms $\Delta \to \Phi$.
 \end{proof}
 
-The initial model is thus the syntax of $\Sigma$: its contexts are the contexts over $\Sigma$, of every rank, and its elements of an environment $\Phi$ in a context $\Delta$ are the instantiations of $\Phi$ over $\Sigma.\Delta$, up to judgemental equality.
+The initial model is thus the syntax of $\Sigma$: its contexts are the contexts over $\Sigma$, of every order, and its elements of an environment $\Phi$ in a context $\Delta$ are the instantiations of $\Phi$ over $\Sigma.\Delta$, up to judgemental equality.
 
 \begin{remark}\label{rem:hogat-models}
     A model $(\cat{S}, M)$ of $\Sigma$ sends the representable maps of $\Cl(\Sigma)$ to representable maps of discrete fibrations over $\cat{S}$, which are context extensions~\cite[\S3.1.2]{Uemura2021}. So $\cat{S}$ has context extension by variables of every variable type of $\Sigma$, such as the function variable $f : [x : \mathsf{tm}(A)]\,\mathsf{tm}(B(x))$ of \cref{ex:funsplit}; and since $M$ preserves pushforwards along representable maps, these context extensions are closed under pushforward along each other, by \cref{prop:cl-pi-closed}, although $\DFib_{\cat{S}}$ is not $\Pi$-closed in general. For a HOGAT of order~2, read as a second-order theory in Uemura's sense, the representable maps of his syntactic CwR are the morphisms isomorphic to projections of contexts of variables of sorts~\cite[Def.~4.8.3]{Uemura2021}.
 \end{remark}
+
+\section{The universal property}
+\label{sec:universal}
+
+\begin{theorem}\label{thm:free}
+    For every HOGAT $\Sigma'.A$, $\Cl(\Sigma'.A) = \Cl(\Sigma')\langle\!\langle A \rangle\!\rangle$. Hence every HOGAT $\Sigma$ freely generates $\Cl(\Sigma)$.
+\end{theorem}
+
+By \cref{def:indeterminate}, the theorem says that $(w_A, \tilde\nu_A)^*$ (\cref{def:restriction}) is an equivalence of groupoids for every $\Pi$-closed CwR $\cat{D}$. Its essential surjectivity interprets the syntax over $\Sigma'.A$ in $\cat{D}$ by \cref{thm:initiality}, applied to a presheaf model, which supplies the universes classifying objects and the strict substitution that a CwR lacks, and in which every entry of a HOGAT declares an element; full faithfulness is a property of the syntax, proved at the end of this section.
+
+We assume Grothendieck's universe axiom and fix universes $\mathcal{U} \in \mathcal{U}'$: the sets in $\mathcal{U}$ are \emph{small}, and presheaves take values in $\mathcal{U}'$. \Cref{ch:initiality} places no size condition on models, and every $\Pi$-closed CwR is small for a suitable choice of $\mathcal{U}$.
+
+\begin{lemma}\label{lem:yoneda-pushforward}
+    Let $f : J \to I$ be a morphism of a small category $\cat{C}$ along which pullbacks exist, and $g : K \to J$. The pushforward of $\yo g$ along $\yo f$ in $\Psh(\cat{C})$ is representable iff $g$ has a pushforward $f_*g$ along $f$, and it is then $\yo(f_*g)$.
+\end{lemma}
+
+\begin{proof}
+    Both universal properties may be tested on the representable objects $\yo k$ of $\Psh(\cat{C})/\yo I$, of which every object is a colimit, and on these they correspond under $\yo$, which is fully faithful and preserves pullbacks (cf.~\cite[Def.~5.4.2]{Uemura2021}).
+\end{proof}
+
+\begin{definition}\label{def:presheaf-model}
+    Let $\cat{C}$ be a small CwR. The \emph{presheaf model} $\bP(\cat{C})$ is Hofmann's presheaf model of dependent type theory on $\Psh(\cat{C})$~\cite{Hofmann1997}, which is defined for every small category: its types over $\Gamma$ are the presheaves on $\cel{\Gamma}$ and its terms their global sections, $\Gamma.A$ is the presheaf of the pairs $(\gamma, a)$ with $a \in A(I, \gamma)$, $\PiT$ is the dependent product of presheaves, and $\Id(l, r)(I, \gamma)$ is a singleton if $l(I, \gamma) = r(I, \gamma)$ and empty otherwise. Its levels and universes are the following, where $\cel{\yo I}$ is identified with $\cat{C}/I$ and $\cel{1}$ with $\cat{C}$:
+    \begin{enumerate}
+        \item $A \in \Ty(\Gamma)$ is a metavariable type if, for every $\gamma \in \Gamma(I)$, regarded as ${\gamma : \yo I \to \Gamma}$, the pullback $p_{A[\gamma]} : \yo I.A[\gamma] \to \yo I$ of $p_A$ along $\gamma$ is isomorphic over $\yo I$ to $\yo f$ for a morphism $f : J \to I$ of $\cat{C}$, that is, if $p_A$ is representable (\cref{def:representable}); and a variable type if moreover each such $f$ is a representable map;
+        \item $\Um(I)$ and $\Uv(I)$ are the sets of the small presheaves in $\Tym(\yo I)$ and in $\Tyv(\yo I)$, with the restriction along $f : J \to I$ given by reindexing along $\yo f$; $i$ is the inclusion; and $\El(S)(I, \gamma) \coloneqq S(I, \gamma)(\id_I)$ for a term $S$ of $\Um$ over $\Gamma$.
+    \end{enumerate}
+\end{definition}
+
+\begin{lemma}\label{lem:presheaf-model}
+    Let $\cat{C}$ be a small CwR. Then $\bP(\cat{C})$ is a model of $\ToS^\omega$ iff $\cat{C}$ is $\Pi$-closed.
+\end{lemma}
+
+\begin{proof}[Sketch of proof]
+    Hofmann's model has dependent products and extensional identity types~\cite{Hofmann1997}, which are the pullback conditions of \cref{def:model}(2) and~(3), and (2) is the universe of Hofmann and Streicher~\cite{HofmannStreicher1997}, restricted to the two levels. As $A[\sigma][\delta] = A[\sigma \circ \delta]$, the levels are subpresheaves of $\Ty$, and $\El(S)[\gamma] = S(I, \gamma)$ for $\gamma \in \Gamma(I)$ puts $\El$ in the right level. Over $\yo I$, the display map of a metavariable type is isomorphic to $\yo f$ for a morphism $f$ of $\cat{C}$, which is representable for a variable type. So the display map of $\Id(l, r)$ is $\yo$ of an equaliser; and for a variable type $A$ and a metavariable type $C$ over $\yo I.A$, with $p_A \cong \yo f$ and $p_C \cong \yo g$, the display map of $\PiT(A, C)$, the pushforward of $p_C$ along $p_A$, is $\yo(f_*g)$ by \cref{lem:yoneda-pushforward}. So $\PiT(A, C)$ is a metavariable type, and it is a variable type iff $f_*g$ is representable; as all representable maps $f$ and $g$ arise in this way, $\PiT$ preserves the variable types iff $\cat{C}$ is $\Pi$-closed.
+\end{proof}
+
+The same argument shows that the products of metavariable types over metavariable types, which \cref{def:model} requires only to be types, are metavariable types iff $\cat{C}$ is locally cartesian closed; without dependency, this is the fact that $\cat{C}$ is cartesian closed iff the representable presheaves are closed under exponentials.
+
+Let $\cat{C}$ be a small $\Pi$-closed CwR and $\sem{\_} : \Syn \to \bP(\cat{C})$ the morphism of models given by \cref{lem:presheaf-model,thm:initiality}. For a HOGAT $\Sigma$, an environment $\Phi$ over $\Sigma$ and a morphism $\varphi : 1 \to \sem{\Sigma}$, the display map of the telescope $\sem{\Phi}$ with $\sem{\Sigma.\Phi} = \sem{\Sigma}.\sem{\Phi}$ is a composite of display maps of metavariable types, hence representable, so that its pullback $1.\sem{\Phi}[\varphi]$ along $\varphi$ is a representable presheaf. We fix, for every representable presheaf, a representing object and an isomorphism from its Yoneda image.
+
+\begin{definition}\label{def:point-morphism}
+    A \emph{point} of $\sem{\Sigma}$ is a morphism of presheaves $\varphi : 1 \to \sem{\Sigma}$. It induces the functor $\sem{\_}_\varphi : \Cl(\Sigma) \to \cat{C}$ that sends $\Phi$ to the representing object $\sem{\Phi}_\varphi$ of $1.\sem{\Phi}[\varphi]$, and $f : \Phi \to \Psi$ to the morphism given by the Yoneda lemma by the unique $g : 1.\sem{\Phi}[\varphi] \to 1.\sem{\Psi}[\varphi]$ with $\varphi^{+\sem{\Psi}} \circ g = \sem{f} \circ \varphi^{+\sem{\Phi}}$.
+\end{definition}
+
+So $\sem{\_}_\varphi$ is $\sem{\_}$ on slices, followed by pullback along $\varphi$, chosen by reindexing as for the weakening $w_A$ (\cref{lem:weakening}), and by a factorisation through $\yo$; it is Uemura's $\varphi^\star$~\cite[\S4.8.3]{Uemura2021}.
+
+\begin{proposition}\label{prop:points}
+    Let $\cat{C}$ be a small $\Pi$-closed CwR.
+    \begin{enumerate}
+        \item For every HOGAT $\Sigma$ and point $\varphi$ of $\sem{\Sigma}$, $\sem{\_}_\varphi$ is a morphism of CwRs.
+        \item For every HOGAT $\Sigma'.A$, point $\varphi$ of $\sem{\Sigma'}$ and $y \in \Inh_{\cat{C}}(\sem{\_}_\varphi(j_A))$, there is a point $\varphi'$ of $\sem{\Sigma'.A}$ with $\sem{\_}_{\varphi'} \circ w_A = \sem{\_}_\varphi$ and $\sem{\tilde\nu_A}_{\varphi'} \cong y$.
+        \item If a HOGAT $\Sigma$ freely generates $\Cl(\Sigma)$, then every morphism of CwRs $\Cl(\Sigma) \to \cat{C}$ is isomorphic to $\sem{\_}_\varphi$ for a point $\varphi$ of $\sem{\Sigma}$.
+    \end{enumerate}
+\end{proposition}
+
+\begin{proof}
+    (1) The functor $\Phi \mapsto 1.\sem{\Phi}[\varphi]$ is $\sem{\_}$ on slices followed by reindexing along $\varphi$. Both preserve the empty environment, the pullback squares of \cref{lem:telescope-pullback}(1), which by \cref{prop:cl-cwr}(2) and~(4) are all the pullbacks of $\Cl(\Sigma)$ up to isomorphism, the projections of contexts, and the pushforwards $p_{\PiT_\Delta\Psi}$ of \cref{prop:cl-cwr}(5), as $\sem{\_}$ preserves the structure of \cref{def:model}, which is stable under reindexing. In $\bP(\cat{C})$ these are a terminal object, pullbacks, display maps of telescopes of variable types and pushforwards, the last by \cref{lem:pushforward}(2), whose proof uses only \cref{def:model}. As $\yo$ is fully faithful, and reflects representable maps and pushforwards along them by \cref{def:presheaf-model}(1) and \cref{lem:yoneda-pushforward}, $\sem{\_}_\varphi$ is a morphism of CwRs.
+
+    (2) Let $A = [\Theta]C$ and $X \coloneqq \sem{\Theta}_\varphi$. The points of $\sem{\Sigma'.A}$ over $\varphi$ are the $\langle \varphi, a \rangle$ for the terms $a$ of $\sem{A}[\varphi]$ (\cref{lem:telescope-pullback}(2)), and $\sem{\_}_{\langle \varphi, a \rangle} \circ w_A = \sem{\_}_\varphi$ for each of them, as $\sem{\Phi[p_A]}[\langle \varphi, a \rangle] = \sem{\Phi}[p_{\sem{A}} \circ \langle \varphi, a \rangle] = \sem{\Phi}[\varphi]$. By \cref{prop:syn-model}, $\sem{A}$ is the product over $\sem{\Theta}$ of $\Um$, $\Uv$, $\El(\sem{B})$ or $\Id(\sem{l}, \sem{r})$, according as $C$ is $\mathsf{Type}$, $\mathsf{type}$, a sort $B$ or an equation $l =_B r$; so, by $\lam$, the terms $a$ correspond to terms $a'$ of these over $1.\sem{\Theta}[\varphi] \cong \yo X$. As the generic term $\nu_A$ is the class of $\eta(x)$ (\cref{prop:tos-raw}), where $x$ is the slot that $A$ declares, $\sem{\tilde\nu_A}_{\langle \varphi, a \rangle}$ corresponds to the display map of $\El(a')$, to the section given by $a'$, or to $\ast$. It remains to choose $a'$. If $C$ is $\mathsf{Type}$ or $\mathsf{type}$, then $y$ is a morphism $q : Y \to X$, representable in the second case, and $a'$ is the code of the fibres of $q$, with $p_{\El(a')} \cong \yo q$ over $\yo X$:
+    \[
+        a'(J, z)(g) \coloneqq \{\, v : K \to Y \mid q \circ v = z \circ g \,\} \qquad \text{for } z : J \to X \text{ and } g : K \to J.
+    \]
+    If $C$ is a sort, then $y$ is a section, given by a term $a'$; and if $C$ is an equation, then $y$ exists only if $\sem{l}$ and $\sem{r}$ agree over $\yo X$, and $a' \coloneqq \refl$.
+
+    (3) By induction on $\Sigma$. For $\Sigma = ()$, both $F$ and $\sem{\_}_{\id_1}$ pick terminal objects. For $\Sigma = \Sigma''.B$, the induction hypothesis gives an isomorphism $\alpha : F \circ w_B \cong \sem{\_}_\psi$, and (2), applied to $\alpha_*(F(\tilde\nu_B))$, a point $\psi'$ with
+    \[
+        (w_B, \tilde\nu_B)^*(\sem{\_}_{\psi'}) \cong (\sem{\_}_\psi, \alpha_*(F(\tilde\nu_B))) \cong (w_B, \tilde\nu_B)^*(F),
+    \]
+    the second isomorphism being $(\alpha^{-1}, \id)$. As $(w_B, \tilde\nu_B)^*$ is fully faithful, $F \cong \sem{\_}_{\psi'}$.
+\end{proof}
+
+So, if $\Sigma'$ freely generates $\Cl(\Sigma')$, then $(w_A, \tilde\nu_A)^*$ is essentially surjective for $\cat{D} = \cat{C}$, and hence for every $\Pi$-closed CwR $\cat{D}$, which is small for a suitable $\mathcal{U}$: for an object $(F, y)$, (3) gives $\alpha : F \cong \sem{\_}_\varphi$, and (2), applied to $\alpha_*(y)$, gives $\varphi'$ with $(w_A, \tilde\nu_A)^*(\sem{\_}_{\varphi'}) \cong (\sem{\_}_\varphi, \alpha_*(y)) \cong (F, y)$. Once \cref{thm:free} is proved, (3) holds for every HOGAT: every morphism out of $\Cl(\Sigma)$ is induced by a point, as every morphism out of Uemura's $\ClU(T)$ is induced by an interpretation~\cite[Thm.~4.8.18]{Uemura2021}.
+
+\begin{proposition}\label{prop:uniqueness}
+    For every HOGAT $\Sigma'.A$ and every CwR $\cat{D}$, the functor
+    \[
+        (w_A, \tilde\nu_A)^* : \CwR(\Cl(\Sigma'.A), \cat{D}) \to \CwR(\Cl(\Sigma'), \cat{D}) \ltimes j_A
+    \]
+    is fully faithful.
+\end{proposition}
+
+\begin{proof}[Sketch of proof]
+    Let $\Sigma \coloneqq \Sigma'.A$, let $G, G' : \Cl(\Sigma) \to \cat{D}$, and let $(\beta_0, \vartheta)$ be a morphism from $(w_A, \tilde\nu_A)^*(G)$ to $(w_A, \tilde\nu_A)^*(G')$. We show that exactly one natural isomorphism $\beta : G \cong G'$ has $\beta w_A = \beta_0$ and $\beta_{\tilde\nu_A} = \vartheta$: $\Cl(\Sigma)$ is generated by the generic inhabitants of the entries of $\Sigma$, with unique presentations.
+
+    These generic inhabitants, weakened to $\Cl(\Sigma)$ (\cref{def:entry-judgement}), are the display maps $q_S \coloneqq p_{\eta(S)} : \Theta_S.\eta(S) \to \Theta_S$ of the sort slots $S$ of $\Sigma$, with hypotheses $\Theta_S$, and the sections $\langle \id, \eta(e) \rangle$ of its element slots $e$. The pair $(\beta_0, \vartheta)$ gives isomorphisms of arrows $G(q_S) \cong G'(q_S)$, by $\beta_0$ for the slots of $\Sigma'$ and by $\vartheta$ for the slot that $A$ declares, and naturality at the sections, by the naturality of $\beta_0$, and by $\vartheta$ for the slot that $A$ declares.
+
+    By \cref{def:ctx-env,prop:generation}, an entry of an environment over $\Sigma.\Psi$ is $[\Delta]S(t)$ or $[\Delta](l =_{S(t)} r)$, with $\Delta$ a context and $S$ a sort slot of $\Sigma$, and by \cref{prop:inversion,prop:sort-injectivity} $S$ is unique and $\Delta$, $t$, $l$ and $r$ are unique up to judgemental equality. By \cref{prop:cl-cwr}(5), \cref{lem:telescope-pullback}(1) and $S(t) = \eta(S)[\langle \id, t \rangle]$ (\cref{lem:instantiation}),
+    \[
+        p_{[\Delta]S(t)} \cong (p_\Delta)_*\, t^* q_S,
+    \]
+    and $p_{[\Delta](l =_{S(t)} r)}$ is the pushforward along $p_\Delta$ of an equaliser of $\langle \id, l \rangle$ and $\langle \id, r \rangle$ (\cref{prop:cl-cwr}(3)). By \cref{prop:generation}, a term of a sort over $\Sigma.\Psi$ is $h(s)$ for an element slot $h$ of $\Sigma.\Psi$, and its morphism is the section of $h$, or a projection followed by $\ev$ if $h$ is a slot of $\Psi$, precomposed with $s$.
+
+    As $G$ and $G'$ preserve pullbacks, equalisers and pushforwards along representable maps, a simultaneous induction on environments and terms shows that the component of $\beta$ at $\Psi.[\Delta]S(t)$ is determined by its component at $\Psi.\Delta$, the isomorphism at $q_S$ and naturality at $t$, and that naturality at $h(s)$ follows from naturality at $s$ and at the section of $h$. This defines $\beta$ and proves it natural. It restricts to $\beta_0$, which, being natural, satisfies the same recursion, and to $\vartheta$; and every natural isomorphism with these restrictions satisfies the recursion, hence equals $\beta$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:free}]
+    By induction on $\Sigma$, the empty HOGAT freely generating $\Cl(())$ by \cref{def:freely-generated}. Let $\Sigma'.A$ be a HOGAT, so that $\Sigma'$ freely generates $\Cl(\Sigma')$ by induction. Then $\Cl(\Sigma')$ and $\Cl(\Sigma'.A)$ are $\Pi$-closed (\cref{prop:cl-pi-closed}), and for every $\Pi$-closed CwR $\cat{D}$ the functor $(w_A, \tilde\nu_A)^*$ is essentially surjective, by the paragraph after \cref{prop:points}, and fully faithful, by \cref{prop:uniqueness}. So $(w_A, \tilde\nu_A)$ adjoins an indeterminate to $\Cl(\Sigma')$, and $\Sigma'.A$ freely generates $\Cl(\Sigma'.A)$.
+\end{proof}
+
+For an element or an axiom $A$ whose hypotheses form a context, $A$ is an environment over $\Sigma'$, and $\Cl(\Sigma'.A) \simeq \Cl(\Sigma')/A$. For such an entry, \cref{thm:free} is the functional completeness of \cref{sec:cwr}~\cite[Prop.~5.3.2]{Uemura2021}: for a morphism of CwRs $F$ out of $\Cl(\Sigma')$, the inhabitants of $F(j_A)$ correspond by currying to the global elements of $F(A)$.
+
+\section{Second-order theories}
+\label{sec:second-order}
+
+A HOGAT of order~$2$ binds variables of sorts only (\cref{def:order}), as do Uemura's second-order generalised algebraic theories, or \emph{SOGATs}~\cite[Def.~4.5.10]{Uemura2021}. We show that it freely generates, among all CwRs, the part of order at most~$1$ of its syntactic CwR, whose $\Pi$-closure is $\Cl(\Sigma)$ and which is Uemura's syntactic CwR $\ClU(T)$ of the theory (\cref{sec:cwr}).
+
+\begin{definition}\label{def:cl-so}
+    Let $\Sigma$ be a HOGAT of order~$2$, and let the \emph{order} of a telescope be the largest order of its entries, or $0$ if it has none. The category $\Clso(\Sigma)$ is the full subcategory of $\Cl(\Sigma)$ on the environments of order at most~$1$, with the \emph{representable maps} the morphisms isomorphic, in the category of arrows, to projections $p_\Delta : \Phi.\Delta \to \Phi$ of contexts $\Delta$ of order~$0$; $\iota_\Sigma : \Clso(\Sigma) \to \Cl(\Sigma)$ is the inclusion.
+\end{definition}
+
+These contexts and environments are those of Uemura's framework, in which a variable binds nothing and a metavariable binds variables (\cref{rem:uemura-rules}).
+
+\begin{lemma}\label{lem:cl-so}
+    Let $\Sigma$ be a HOGAT of order~$2$.
+    \begin{enumerate}
+        \item $\Clso(\Sigma)$ is a CwR, and $\iota_\Sigma$ is a morphism of CwRs.
+        \item If $\Sigma = \Sigma'.A$, then $w_A$ restricts to a morphism of CwRs $w_A : \Clso(\Sigma') \to \Clso(\Sigma)$, and $j_A \in \Jdg(\Clso(\Sigma'))$ and $\tilde\nu_A \in \Inh_{\Clso(\Sigma)}(w_A(j_A))$.
+    \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+    Reindexing preserves orders, by \cref{lem:telescopes}(2) and~(3). The constructions of \cref{prop:cl-cwr} preserve order at most~$1$, as the entries of $E$ in~(3) have, up to reindexing, the hypotheses of entries of $\Psi$, and $\PiT_\Delta$ in~(5) prefixes $\Delta$ to the hypotheses of the entries of $\Psi$ (\cref{lem:pushforward}); and the contexts of order~$0$ are closed under reindexing and concatenation. So the proofs of \cref{prop:cl-cwr,lem:weakening} apply within $\Clso(\Sigma)$. For~(2), the hypotheses $\Theta$ of $A$ have order at most~$1$, and $\Theta.B$ and $\Theta[p_A].\eta(x)$ (\cref{def:entry-judgement}) extend environments of order at most~$1$ by an entry without hypotheses, a variable if $A$ declares a sort of $\mathsf{type}$.
+\end{proof}
+
+\begin{lemma}\label{lem:uniqueness-so}
+    For every HOGAT $\Sigma'.A$ of order~$2$ and every CwR $\cat{D}$, the functor $(w_A, \tilde\nu_A)^* : \CwR(\Clso(\Sigma'.A), \cat{D}) \to \CwR(\Clso(\Sigma'), \cat{D}) \ltimes j_A$ is fully faithful.
+\end{lemma}
+
+\begin{proof}
+    The proof of \cref{prop:uniqueness} applies within $\Clso(\Sigma'.A)$. The generic display maps $q_S$ and sections $\langle \id, \eta(e) \rangle$ lie in it by \cref{lem:cl-so}(2), and the entries $[\Delta]S(t)$ and $[\Delta](l =_{S(t)} r)$ of an environment of order at most~$1$ have contexts $\Delta$ of order~$0$, so that their presentations $p_{[\Delta]S(t)} \cong (p_\Delta)_*\, t^* q_S$, and those of its terms, stay in $\Clso(\Sigma'.A)$.
+\end{proof}
+
+For a small category $\cat{C}$, let $\widehat{\cat{C}}$ be $\Psh(\cat{C})$ with all morphisms representable, a $\Pi$-closed CwR, to which \cref{thm:free} applies. For a small CwR $\cat{D}$, the Yoneda embedding $\yo : \cat{D} \to \widehat{\cat{D}}$ is a fully faithful morphism of CwRs whose essential image is closed under finite limits and under pushforward along $\yo$ of representable maps, by \cref{lem:yoneda-pushforward}. We need $\widehat{\cat{D}}$ because $\bP(\cat{D})$ is a model of $\ToS^\omega$ only if $\cat{D}$ is $\Pi$-closed (\cref{lem:presheaf-model}).
+
+\begin{lemma}\label{lem:yoneda-so}
+    Let $\Sigma$ be a HOGAT of order~$2$ and $\cat{D}$ a small CwR.
+    \begin{enumerate}
+        \item For every morphism of CwRs $F : \Clso(\Sigma) \to \cat{D}$, there is a morphism $\tilde F : \Cl(\Sigma) \to \widehat{\cat{D}}$ with $\tilde F \circ \iota_\Sigma \cong \yo \circ F$.
+        \item A morphism of CwRs $H : \Clso(\Sigma) \to \widehat{\cat{D}}$ is isomorphic to $\yo \circ G$ for a morphism of CwRs $G : \Clso(\Sigma) \to \cat{D}$ if, for every sort slot $S$ of $\Sigma$, $H(q_S)$ is isomorphic in the category of arrows to $\yo$ of a morphism of $\cat{D}$, representable if $S$ is declared in $\mathsf{type}$.
+    \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+    (1) By induction on $\Sigma$, as for \cref{prop:points}(3), with $\tilde F \coloneqq \yo \circ F$ for $\Sigma = ()$. For $\Sigma = \Sigma''.B$, the induction hypothesis gives $\alpha : \yo \circ F \circ w_B \cong \tilde F'' \circ \iota_{\Sigma''}$, and \cref{thm:free} a morphism $\tilde F$ with $(w_B, \tilde\nu_B)^*(\tilde F) \cong (\tilde F'', \alpha_*(\yo F(\tilde\nu_B)))$. Restricting along $\iota$, which commutes with $w_B$ and fixes $\tilde\nu_B$, and composing with $(\alpha^{-1}, \id)$ gives $(w_B, \tilde\nu_B)^*(\tilde F \circ \iota_\Sigma) \cong (w_B, \tilde\nu_B)^*(\yo \circ F)$, so $\tilde F \circ \iota_\Sigma \cong \yo \circ F$ by \cref{lem:uniqueness-so}.
+
+    (2) By the presentations in the proof of \cref{prop:uniqueness}, every object of $\Clso(\Sigma)$, and every projection of a context of order~$0$, is obtained from the $q_S$ by pullbacks, equalisers and pushforwards along such projections, the sorts of the entries of contexts being declared in $\mathsf{type}$ (\cref{prop:sorts-of-type}). As $H$ preserves these constructions and the essential image of $\yo$ is closed under them, $H$ sends objects to representable presheaves and projections of contexts of order~$0$ to morphisms isomorphic to $\yo$ of representable maps. Choosing representing objects, as for $\sem{\_}_\varphi$, gives $G$, a morphism of CwRs as $\yo$ is fully faithful and reflects finite limits, representable maps and pushforwards along them.
+\end{proof}
+
+\begin{theorem}\label{thm:free-so}
+    For every HOGAT $\Sigma'.A$ of order~$2$, $(w_A, \tilde\nu_A)$ adjoins $\tilde\nu_A : j_A$ to $\Clso(\Sigma')$ among CwRs: $\Clso(\Sigma'.A) = \Clso(\Sigma')\langle A \rangle$ among CwRs. Hence $\Clso(\Sigma)$ is obtained from the initial CwR $\Clso(()) = \Cl(())$ by adjoining among CwRs an indeterminate for each entry of $\Sigma$.
+\end{theorem}
+
+\begin{proof}
+    By \cref{lem:uniqueness-so}, it remains to show that $(w_A, \tilde\nu_A)^*$ is essentially surjective for every CwR $\cat{D}$, small for a suitable $\mathcal{U}$. Let $(F, y) \in \CwR(\Clso(\Sigma'), \cat{D}) \ltimes j_A$. By \cref{lem:yoneda-so}(1) there is $\alpha : \yo \circ F \cong \tilde F \circ \iota_{\Sigma'}$, and by \cref{thm:free} an isomorphism $(\beta, \psi) : (w_A, \tilde\nu_A)^*(\tilde G) \cong (\tilde F, \alpha_*(\yo y))$ for some $\tilde G : \Cl(\Sigma'.A) \to \widehat{\cat{D}}$. By $\beta$, $\psi$ and $\alpha$, the morphism $H \coloneqq \tilde G \circ \iota_{\Sigma'.A}$ has $H(q_S) = \tilde G(w_A q_S) \cong \yo F(q_S)$ for the sort slots $S$ of $\Sigma'$, and $H(\tilde\nu_A) \cong \yo y$ if $A$ declares a sort. So $H \cong \yo \circ G$ for a morphism $G$ by \cref{lem:yoneda-so}(2), and $(w_A, \tilde\nu_A)^*(\yo \circ G) \cong (\yo \circ F, \yo y)$, by $(\beta, \psi)$ restricted along $\iota_{\Sigma'}$ and $(\alpha^{-1}, \id)$. As $\yo$ is fully faithful, this isomorphism comes from one $(w_A, \tilde\nu_A)^*(G) \cong (F, y)$. The second claim follows by induction, $\Cl(())$ being initial among all CwRs (\cref{sec:semantics}).
+\end{proof}
+
+Adjoining indeterminates commutes with $\Pi$-closure, in the following sense.
+
+\begin{lemma}\label{lem:transfer}
+    Let $\mathcal{K}$ be the class of all CwRs or that of the $\Pi$-closed CwRs, let $i : \cat{C} \to \cat{C}'$, $i_1 : \cat{C}_1 \to \cat{C}_1'$, $\eta : \cat{C} \to \cat{C}_1$ and $\eta' : \cat{C}' \to \cat{C}_1'$ be morphisms of CwRs with $\eta' \circ i = i_1 \circ \eta$, and let $j \in \Jdg(\cat{C})$ and $x \in \Inh_{\cat{C}'}(i(j))$. If, for every $\cat{D} \in \mathcal{K}$, the functors $(i, x)^*$ and $(i_1, \eta'(x))^*$ and restriction along $\eta$, $\eta^* : \CwR(\cat{C}_1, \cat{D}) \to \CwR(\cat{C}, \cat{D})$, are equivalences, then so is restriction along $\eta'$, $\eta'^* : \CwR(\cat{C}_1', \cat{D}) \to \CwR(\cat{C}', \cat{D})$.
+\end{lemma}
+
+\begin{proof}
+    For $\cat{D} \in \mathcal{K}$, the square
+    \[\begin{tikzcd}
+        {\CwR(\cat{C}_1', \cat{D})} & {\CwR(\cat{C}_1, \cat{D}) \ltimes \eta(j)} \\
+        {\CwR(\cat{C}', \cat{D})} & {\CwR(\cat{C}, \cat{D}) \ltimes j}
+        \arrow["{(i_1, \eta'(x))^*}", from=1-1, to=1-2]
+        \arrow["{\eta'^*}"', from=1-1, to=2-1]
+        \arrow["{\eta^* \ltimes j}", from=1-2, to=2-2]
+        \arrow["{(i, x)^*}"', from=2-1, to=2-2]
+    \end{tikzcd}\]
+    commutes, where $(\eta^* \ltimes j)(G, y) \coloneqq (G \circ \eta, y)$ and $(\eta^* \ltimes j)(\beta, \psi) \coloneqq (\beta\eta, \psi)$, as $G(\eta(j)) = (G \circ \eta)(j)$ and $(\beta\eta)_* = \beta_*$ (\cref{def:transport}). Its rows are equivalences, and so is its right column, as $\eta^*$ is; hence so is its left column.
+\end{proof}
+
+\begin{corollary}\label{cor:pi-closure}
+    For every HOGAT $\Sigma$ of order~$2$, the inclusion $\iota_\Sigma : \Clso(\Sigma) \to \Cl(\Sigma)$ is a $\Pi$-closure: $\Cl(\Sigma) \simeq \Clso(\Sigma)^\Pi$.
+\end{corollary}
+
+\begin{proof}
+    By induction on $\Sigma$, $\iota_{()}$ being the identity. For $\Sigma = \Sigma'.A$, apply \cref{lem:transfer} to the $\Pi$-closed CwRs, the weakenings $i$ and $i_1$ of $\Clso(\Sigma')$ and $\Cl(\Sigma')$, $\eta = \iota_{\Sigma'}$, $\eta' = \iota_\Sigma$ and $x = \tilde\nu_A$, by \cref{lem:cl-so}(2), \cref{thm:free-so,thm:free} and induction; $\Cl(\Sigma)$ is $\Pi$-closed by \cref{prop:cl-pi-closed}.
+\end{proof}
+
+So, by \cref{thm:free-so,cor:pi-closure}, $\Pi$-closure adds no morphisms between the objects of the CwR freely generated by $\Sigma$ and identifies none: its unit is the full inclusion $\iota_\Sigma$. In general $\iota_\Sigma$ is not an equivalence, as the projections of contexts of order~$1$ need not be representable in $\Clso(\Sigma)$ (\cref{ex:one-sort}); and by \cref{thm:uemura-initial} the initial model of $\Clso(\Sigma)$ is that of $\Cl(\Sigma)$ restricted to the contexts of order~$0$.
+
+\begin{example}\label{ex:one-sort}
+    Let $\Sigma \coloneqq (\mathsf{A} : \mathsf{type})$, whose environments of order at most~$1$ are the finite presentations of one-sorted algebraic theories. By \cref{prop:generation}, the terms of $\mathsf{A}$ over $m \coloneqq (x_1, \ldots, x_m : \mathsf{A})$ are its variables, which are distinct, as the morphism of CwRs from $\Cl(\Sigma)$ to the CwR $\widehat{1}$ of sets that sends $\mathsf{A}$ to a set with two elements (\cref{thm:free}) shows. So $m$ has $m^n$ morphisms into $n$, and the base of the initial model of $\Clso(\Sigma)$ is equivalent to $\mathsf{FinSet}^{\op}$. The environment $c \coloneqq (f : [x : \mathsf{A}]\,\mathsf{A})$ has $m + 1$ morphisms from $m$, given by the terms $x, x_1, \ldots, x_m$ over $m.(x : \mathsf{A})$, so it is isomorphic to no context of order~$0$, as $1 + 1 \neq 1^n$. In $\Cl(\Sigma)$ it is a context, whose projection is the pushforward of $p_{(y : \mathsf{A})}$ along $p_{(x : \mathsf{A})}$; so $\Clso(\Sigma)$ is not $\Pi$-closed.
+\end{example}
+
+Let $T$ be a SOGAT with finitely many symbols and axioms and no proposition symbols~\cite[Def.~4.2.5]{Uemura2021}, listed along a well-ordering~\cite[Def.~4.5.3]{Uemura2021}; its axioms are equations $a \equiv b : K$. Reading the expressions of Uemura's framework over $T$, an environment and a context~\cite[Def.~4.2.10]{Uemura2021} as expressions over their concatenated arity, as in \cref{ex:layers}, $T$ induces the raw context $\Sigma_T$ with an entry $[\Phi]c$, $[\Phi]K$ or $[\Phi](a =_K b)$ for each symbol $S : \Phi \Rightarrow c$, with $c \in \{\mathsf{Type}, \mathsf{type}\}$, symbol $S : \Phi \Rightarrow K$ or axiom $\_ : \Phi \Rightarrow a \equiv b : K$ of $T$, in order; an environment is read as the telescope of the entries $[\Gamma]K$ and $[\Gamma](a =_K b)$ of its metavariables $X : \Gamma \to K$ and assumptions $\Gamma \to a \equiv b : K$, and a context as that of the types of its variables.
+
+\begin{lemma}\label{lem:uemura-translation}
+    For such a SOGAT $T$, $\Sigma_T$ is a HOGAT of order~$2$, and translation is a morphism of CwRs $\utr_T : \ClU(T) \to \Clso(\Sigma_T)$. If $T = T'.D$, with $D$ translated to the entry $A$, then $\utr_T \circ i = w_A \circ \utr_{T'}$ for the inclusion $i : \ClU(T') \to \ClU(T)$, and $\utr_T$ sends the generic inhabitant of $D$ of the list following~\cite[Thm.~4.8.18]{Uemura2021} to $\tilde\nu_A$.
+\end{lemma}
+
+\begin{proof}[Sketch of proof]
+    If $T, \Phi \vdash \Gamma \to H$ in Uemura's framework, for well-ordered finite $\Phi$ and $\Gamma$~\cite[Defs.~4.5.1 and~4.5.2]{Uemura2021}, then $\Sigma_T.\Phi.\Gamma \vdash H$ in $\ToS^\omega$, by induction on derivations: by \cref{rem:uemura-rules}, his rules~\cite[\S4.3.3]{Uemura2021} for variables, metavariables and symbols are instances of \textsc{App}, their congruence rules of \textsc{App-Eq}, those for assumptions and axioms of \textsc{Hyp}, and the conversion rules follow from \textsc{App-Eq} and \textsc{Conv-Elem}, resp.\ \textsc{Conv-TmEq}; the rules for hypotheses and propositions do not occur. So $\Sigma_T$ is a HOGAT, and translation is a functor on the well-ordered finite environments and the instantiations~\cite[Def.~4.8.1]{Uemura2021}. As translation commutes with instantiation, it sends the terminal object, the pullbacks $\Phi'.(\Psi \cdot I)$~\cite[Prop.~4.7.7 and Cor.~4.7.5]{Uemura2021}, the projections of contexts and the pushforwards $\Phi.(\Psi \cdot \Omega_\Gamma)$~\cite[Prop.~4.8.4]{Uemura2021} to those of \cref{prop:cl-cwr}.
+\end{proof}
+
+\begin{corollary}\label{cor:adequacy}
+    For every SOGAT $T$ with finitely many symbols and axioms and no proposition symbols, $\utr_T : \ClU(T) \to \Clso(\Sigma_T)$ is an equivalence of CwRs.
+\end{corollary}
+
+\begin{proof}
+    By induction on $T$; let $T = T'.D$. By the items~2, 3, 6 and~7 of the list following~\cite[Thm.~4.8.18]{Uemura2021}, $i$ and the generic inhabitant of $D$ adjoin among CwRs an indeterminate of a judgement $j$ with $\utr_{T'}(j) = j_A$ (\cref{sec:cwr}); for an axiom $\_ : \Phi \Rightarrow a \equiv b : K$, item~7 says that the morphisms out of $\ClU(T)$ are those out of $\ClU(T')$ that invert the equaliser of $\langle \id, a \rangle$ and $\langle \id, b \rangle$, that is, that equalise them, so $j = (\Phi, \jeq(\langle \id, a \rangle, \langle \id, b \rangle))$. By \cref{thm:free-so}, induction and \cref{lem:transfer} for all CwRs, restriction along $\utr_T$ is an equivalence $\CwR(\Clso(\Sigma_T), \cat{D}) \to \CwR(\ClU(T), \cat{D})$ for every CwR $\cat{D}$; taking $\cat{D} = \ClU(T)$ and $\cat{D} = \Clso(\Sigma_T)$ makes $\utr_T$ an equivalence.
+\end{proof}
+
+So $\ToS^\omega$ is conservative over Uemura's framework: between environments of order at most~$1$ that come from $T$, it derives the same instantiations and no new equations, although its derivations may pass through environments of higher order by \textsc{Subst-Tm}; and $\ClU(T)$ and $\Clso(\Sigma_T)$ have the same models.
+
+\begin{proposition}\label{prop:hogat-sogat}
+    Every HOGAT $\Sigma$ of order~$2$ is isomorphic in $\Syn$ to $\Sigma_T$ for a SOGAT $T$ with finitely many symbols and axioms and no proposition symbols, and then $\Clso(\Sigma)$ and $\ClU(T)$ are equivalent CwRs.
+\end{proposition}
+
+\begin{proof}[Sketch of proof]
+    By induction on $\Sigma$, with $T = ()$ for $\Sigma = ()$; let $\Sigma = \Sigma'.A$ and $\sigma : \Sigma' \cong \Sigma_{T'}$. The lift $(\sigma^{-1})^{+A} : \Sigma_{T'}.A' \to \Sigma$, for $A' \coloneqq A[\sigma^{-1}] = [\Theta']C'$, is an isomorphism (\cref{lem:telescope-pullback}(1)), and $\Theta'$ is an environment over $\Sigma_{T'}$ (\cref{cor:entries}), of order at most~$1$ as reindexing preserves orders. By \cref{cor:adequacy}, there is an isomorphism $f : \utr_{T'}(\Phi) \cong \Theta'$ of $\Clso(\Sigma_{T'})$ for an environment $\Phi$ over $T'$; reindexing along $f$ is a bijection from the terms of $A'$ to those of $A'' \coloneqq [\utr_{T'}(\Phi)]\,C'[f]$, natural in reindexing (\textsc{$\Pi$-Tm} and \cref{lem:telescopes}(3)), so $\Sigma_{T'}.A' \cong \Sigma_{T'}.A''$. By \cref{cor:entries}, $C'$ is a universe, a sort expression $B$ or an equation $l =_B r$. The head $S$ of $B$ has kind $\mathsf{ty}$, so its entry concludes with a universe (\cref{def:kinds,def:hypothetical}), and $S$ is not a slot of $\Theta'$, whose entries conclude with sort expressions or equations (\cref{def:ctx-env}). So $S$ is read from a symbol $S : \Phi_S \Rightarrow c$ of $T'$, and $B = S(t)$ with $\Sigma_{T'}.\Theta' \vdash t : \utr_{T'}(\Phi_S)$ by \cref{prop:generation}. As $\utr_{T'}$ is fully faithful, $\langle p_{\Theta'}, t \rangle \circ f = \utr_{T'}(I)$ for an instantiation $I$ of $\Phi_S$ over $\Phi$, so $B[f]$ is judgementally equal to the reading of $K \coloneqq S(I)$, and $l[f]$ and $r[f]$ to those of terms $a$ and $b$ of $K$ over $\Phi$. Hence $A''$ is judgementally equal to the reading of $D$, the symbol $x : \Phi \Rightarrow C'$, the symbol $x : \Phi \Rightarrow K$, respectively the axiom $\_ : \Phi \Rightarrow a \equiv b : K$ over $T'$, and $\Sigma \cong \Sigma_{T'.D}$. Finally, for $\tau : \Sigma \cong \Sigma_T$, the morphism $\tau^*$ of \cref{lem:weakening} restricts to a morphism of CwRs $\Clso(\Sigma_T) \to \Clso(\Sigma)$, as in \cref{lem:cl-so}, with inverse $(\tau^{-1})^*$, and $\Clso(\Sigma_T) \simeq \ClU(T)$ by \cref{cor:adequacy}.
+\end{proof}
+
+\section{Reduction to order 2}
+\label{sec:reduction}
+
+Orders above~$2$ are a matter of presentation. A variable type can be given a name, a sort of $\mathsf{type}$ whose elements correspond to its terms, as those of $\mathsf{tm}(\Pi(A, B))$ in \cref{ex:dtt} correspond to the terms of $[x : \mathsf{tm}(A)]\,\mathsf{tm}(B(x))$, and a bound variable of the type can then be replaced by a variable of the sort. This turns every HOGAT into one of order~$2$ with an equivalent syntactic CwR.
+
+\begin{definition}\label{def:naming}
+    Let $\Sigma$ be a HOGAT, $\Phi$ an environment over $\Sigma$, and $[\Delta]K$ a variable type over $\Sigma.\Phi$, that is, $\Sigma.\Phi \vdash \Delta\isctx$ and $\Sigma.\Phi.\Delta \vdash K : \mathsf{type}$. The \emph{naming} of $[\Delta]K$ over $\Phi$ is the telescope $N(\Phi, \Delta, K)$ over $\Sigma$ presented by
+    \[
+        \mathsf{F} : [\Phi]\,\mathsf{type}, \qquad \lambda_{\mathsf{F}} : [\Phi,\ b : [\Delta]K]\,\mathsf{F}, \qquad \mathsf{ap}_{\mathsf{F}} : [\Phi,\ g : \mathsf{F},\ \Delta]\,K,
+    \]
+    with the axioms $[\Phi, b, \Delta]\ \mathsf{ap}_{\mathsf{F}}(\lambda_{\mathsf{F}}(b), \Delta) = b(\Delta)$ and $[\Phi, g]\ \lambda_{\mathsf{F}}(\{\Delta\}\,\mathsf{ap}_{\mathsf{F}}(g, \Delta)) = g$. Here the arguments at the slots of $\Phi$ are implicit, $\Delta$ and $K$ are weakened, and $\Delta$ stands, as an argument or under $\{\_\}$, for its slots.
+\end{definition}
+
+By \cref{cor:entries}, $\Sigma.N(\Phi, \Delta, K)$ is a HOGAT. Its entries have order at most~$2$ if $\Phi$ has order at most~$1$ and $\Delta$ has order~$0$, and its axioms are the $\beta$- and the $\eta$-rule of \cref{ex:dtt} for a single family.
+
+\begin{lemma}\label{lem:naming}
+    Let $N \coloneqq N(\Phi, \Delta, K)$ be a naming over a HOGAT $\Sigma$, and write $\Phi$, $\Delta$ and $K$ also for their weakenings to $\Sigma.N$.
+    \begin{enumerate}
+        \item In $\Cl(\Sigma.N)$, the terms $\lambda_{\mathsf{F}}(f)$ and $\{\Delta\}\,\mathsf{ap}_{\mathsf{F}}(g, \Delta)$ give mutually inverse isomorphisms over $\Phi$ between the contexts $(f : [\Delta]K)$ and $(g : \mathsf{F})$.
+        \item Reindexing along the projection $p_N : \Sigma.N \to \Sigma$ is an equivalence of CwRs $p_N^* : \Cl(\Sigma) \to \Cl(\Sigma.N)$.
+    \end{enumerate}
+\end{lemma}
+
+\begin{proof}[Sketch of proof]
+    (1) By the two axioms, the first with \textsc{$\Pi$-TmEq}. (2) Let $G : \Cl(\Sigma) \to \cat{D}$ be a morphism into a $\Pi$-closed CwR, and $r : P \to G\Phi$ its value at the projection of $(f : [\Delta]K)$, a representable map and the pushforward of $G(p_K)$ along $G(p_\Delta)$ (\cref{prop:cl-cwr}(5)). By \cref{thm:free}, applied to the five entries of $N$, a morphism out of $\Cl(\Sigma.N)$ that restricts to $G$ is a representable map $q : Y \to G\Phi$ with an isomorphism $P \cong Y$ over $G\Phi$: $\lambda_{\mathsf{F}}$ gives it, as a section of the pullback of $q$ along $r$, $\mathsf{ap}_{\mathsf{F}}$ gives a morphism $Y \to P$, by the adjunction between pullback and pushforward along $G(p_\Delta)$, and the axioms say that the two are inverse to each other. As $r$ is representable, such pairs exist, and any two are uniquely isomorphic. So restriction along $p_N^*$ is an equivalence $\CwR(\Cl(\Sigma.N), \cat{D}) \to \CwR(\Cl(\Sigma), \cat{D})$, and $p_N^*$ is an equivalence as in the proof of \cref{cor:adequacy}. For $\Clso$, (2) fails: a naming of $[x : \mathsf{A}]\,\mathsf{A}$ makes the environment $c$ of \cref{ex:one-sort} isomorphic to a context of order~$0$.
+\end{proof}
+
+The \emph{bound variables} of an entry $[\Theta]C$ are the entries of the hypotheses of the entries of $\Theta$, those of their hypotheses, and so on; the entry has order at most~$2$ iff they all have order~$0$. A morphism $\sigma : \Sigma_1 \to \Sigma_2$ of $\Syn$ between HOGATs \emph{induces an equivalence} if $\sigma^*$ (\cref{lem:weakening}) is an equivalence of CwRs. Then so does its lift $\sigma^{+A} : \Sigma_1.A[\sigma] \to \Sigma_2.A$ along an entry $A$ of a HOGAT $\Sigma_2.A$, by \cref{lem:transfer} for the $\Pi$-closed CwRs and \cref{thm:free}, as $(\sigma^{+A})^* \circ w_A = w_{A[\sigma]} \circ \sigma^*$, $\sigma^*(j_A) = j_{A[\sigma]}$ and $(\sigma^{+A})^*(\tilde\nu_A) = \tilde\nu_{A[\sigma]}$.
+
+\begin{theorem}\label{thm:reduction}
+    For every HOGAT $\Sigma$ there are a HOGAT $\Sso$ of order~$2$ and a morphism $\sigma : \Sso \to \Sigma$ of $\Syn$ such that $\sigma^* : \Cl(\Sigma) \to \Cl(\Sso)$ is an equivalence of CwRs.
+\end{theorem}
+
+\begin{proof}
+    By induction on the number of bound variables of order at least~$1$ in the entries of $\Sigma$; if there are none, $\Sigma$ has order~$2$. Otherwise let $\Sigma = \Sigma^-.A.\Sigma^+$, where the entry $A = [\Theta]C$ has such a variable, and let $f : [\Delta]K$ be the first bound variable of $A$ of order exactly~$1$, in the order of writing; one exists, as a bound variable of order at least~$2$ binds one of smaller order at least~$1$. As $f$ is a bound variable of $A$, there are $k \geq 2$ and entries $E_1, \ldots, E_k = f$ with
+    \[
+        \Theta = \Theta_1.E_1.\Theta_1' \qquad \text{and} \qquad E_i = [\Delta_i.E_{i+1}.\Delta_i']\,C_i \quad \text{for } 1 \leq i < k,
+    \]
+    and we let $\Xi \coloneqq \Theta_1 \concat \Delta_1 \concat \cdots \concat \Delta_{k-1}$, the telescope of the entries in whose scope $f$ is declared. It is an environment over $\Sigma^-$ (\cref{lem:ctx-env}), and $[\Delta]K$ is a variable type over $\Sigma^-.\Xi$. Moreover, $\Xi$ has order at most~$1$, as otherwise a bound variable of order exactly~$1$ would be written before $f$, and $\Delta$ has order~$0$, as $f$ has order~$1$. So the naming $N \coloneqq N(\Xi, \Delta, K)$ over $\Sigma^-$ has entries of order at most~$2$.
+
+    By \cref{lem:naming}(1), $(g : \mathsf{F})$ and $(f : [\Delta]K)$ are isomorphic contexts over $\Xi$ in $\Cl(\Sigma^-.N)$. Isomorphic hypotheses give isomorphic entries, as in the proof of \cref{prop:hogat-sogat}, and an isomorphism of an entry extends to a telescope that contains it, by reindexing the entries after it. Applied at each level from $f$ up to $A$, this gives an entry $A_1$ over $\Sigma^-.N$, which is $A[p_N]$ with $g : \mathsf{F}$ in place of $f$, and an isomorphism $\iota : \Sigma^-.N.A_1 \cong \Sigma^-.N.A[p_N]$ over $\Sigma^-.N$. Let $\rho \coloneqq p_N^{+A} \circ \iota$ and $\Sigma_1 \coloneqq \Sigma^-.N.A_1.\Sigma^+[\rho]$. As reindexing preserves orders, $\Sigma_1$ has one bound variable of order at least~$1$ fewer than $\Sigma$; and $\rho^{+\Sigma^+} : \Sigma_1 \to \Sigma$ induces an equivalence, as $p_N$ does (\cref{lem:naming}(2)), hence its lift $p_N^{+A}$, its composite $\rho$ with $\iota$, and the lift of $\rho$ along the entries of $\Sigma^+$. By induction there is $\sigma_1 : \Sso \to \Sigma_1$ as required, and $\sigma \coloneqq \rho^{+\Sigma^+} \circ \sigma_1$.
+\end{proof}
+
+\begin{corollary}\label{cor:reduction}
+    A CwR $\cat{C}$ is equivalent to $\Cl(\Sigma)$ for a HOGAT $\Sigma$ iff there is a $\Pi$-closure $\ClU(T) \to \cat{C}$ for a SOGAT $T$ with finitely many symbols and axioms and no proposition symbols.
+\end{corollary}
+
+\begin{proof}
+    For such a $T$, the composite $\iota_{\Sigma_T} \circ \utr_T : \ClU(T) \to \Cl(\Sigma_T)$ is a $\Pi$-closure, by \cref{cor:adequacy,cor:pi-closure}, and $\Pi$-closures are unique up to equivalence. Conversely, $\Cl(\Sigma) \simeq \Cl(\Sso)$ by \cref{thm:reduction}, $\iota_{\Sso}$ is a $\Pi$-closure of $\Clso(\Sso)$ by \cref{cor:pi-closure}, and $\Clso(\Sso) \simeq \ClU(T)$ for some such $T$ by \cref{prop:hogat-sogat}.
+\end{proof}
+
+So being of order~$n$ is a property of a HOGAT and not of its syntactic CwR. A HOGAT $\Sigma$ of order~$2$ has two syntactic CwRs: $\Clso(\Sigma)$, which is equivalent to $\ClU(T)$ for a SOGAT $T$ (\cref{prop:hogat-sogat}) and is freely generated by $\Sigma$ among all CwRs, and its $\Pi$-closure $\Cl(\Sigma)$, freely generated by $\Sigma$ among the $\Pi$-closed ones. \Cref{thm:reduction} concerns the second: it removes the orders above~$2$ from the entries, not the $\Pi$-closure from the syntactic CwR. A model of $\Cl(\Sigma)$ restricts along $\iota_\Sigma$ to a model of $\Clso(\Sigma)$, but not every model of $\Clso(\Sigma)$ arises so: for $\Sigma = (\mathsf{A} : \mathsf{type})$, a model of $\Cl(\Sigma)$ sends the context $c$ of \cref{ex:one-sort} to a representable presheaf on its base category, whereas the initial model of $\Clso(\Sigma)$ sends it to a presheaf on $\mathsf{FinSet}^{\op}$ with $m + 1$ elements at $m$, which is not representable.
+
+\begin{example}[Function sorts]\label{ex:function-sorts}
+    Over $\mathsf{ty} : \mathsf{Type}$ and $\mathsf{tm} : [A : \mathsf{ty}]\,\mathsf{type}$, the naming of $[x : \mathsf{tm}(A)]\,\mathsf{tm}(B(x))$ over $(A : \mathsf{ty},\ B : [x : \mathsf{tm}(A)]\,\mathsf{ty})$ is a sort $\mathsf{F}(A, B)$ of functions. As the isomorphism of \cref{lem:naming}(1) is stable under reindexing, it serves for every bound variable whose type is a reindexing of the type that it names, such as $f$ and $h$ of $\mathsf{wrec}$ in \cref{ex:w-types}, whose premise $d$ becomes
+    \begin{align*}
+        d : [&a : \mathsf{tm}(A),\ g : \mathsf{F}(B(a), \{y\}\,\mathsf{W}(A, B)),\\
+        &k : \mathsf{F}(B(a), \{y\}\,C(\mathsf{ap}_{\mathsf{F}}(g, y)))]\,\mathsf{tm}(C(\mathsf{sup}(a, \{y\}\,\mathsf{ap}_{\mathsf{F}}(g, y)))).
+    \end{align*}
+    For the slot $\mathsf{wrec}'$ of order~$2$ that replaces $\mathsf{wrec}$, the morphism $\sigma$ is given by
+    \[
+        \mathsf{wrec} \longmapsto \{C, d, w\}\,\mathsf{wrec}'(C,\ \{a, g, k\}\,d(a, \{y\}\,\mathsf{ap}_{\mathsf{F}}(g, y), \{y\}\,\mathsf{ap}_{\mathsf{F}}(k, y)),\ w).
+    \]
+    This is the elimination rule of W-types as it is stated over $\Pi$-types, with $\mathsf{F}(A, B)$ for $\mathsf{tm}(\Pi(A, B))$; over \cref{ex:dtt} no sort need be added, as $\lambda$ and $\mathsf{ap}$ make $(g : \mathsf{tm}(\Pi(A, B)))$ and $(f : [x : \mathsf{tm}(A)]\,\mathsf{tm}(B(x)))$ isomorphic as in \cref{lem:naming}(1). Likewise, $\mathsf{funsplit}$ of \cref{ex:funsplit} becomes the eliminator of $\Pi(A, B)$ as the type generated from $\mathsf{F}(A, B)$ by the constructor $\{g\}\,\lambda(\{x\}\,\mathsf{ap}_{\mathsf{F}}(g, x))$.
+\end{example}
+
+\begin{example}[The $\lambda\mu$-calculus]\label{ex:lambda-mu-reduced}
+    In \cref{ex:lambda-mu}, the bound variables of order~$1$ are the continuation variables $\alpha : [x : \mathsf{tm}]\,\mathsf{cmd}$. With the names of the second-order representation of Abel~\cite[\S5]{Abel2001}, the naming of their type is
+    \[
+        \mathsf{cont} : \mathsf{type}, \quad \mathsf{klam} : [k : [x : \mathsf{tm}]\,\mathsf{cmd}]\,\mathsf{cont}, \quad \mathsf{throw} : [e : \mathsf{cont},\ t : \mathsf{tm}]\,\mathsf{cmd},
+    \]
+    with $\mathsf{throw}(\mathsf{klam}(k), t) = k(t)$ and $\mathsf{klam}(\{x\}\,\mathsf{throw}(e, x)) = e$, and $\mu$ becomes $\mathsf{catch} : [c : [\alpha : \mathsf{cont}]\,\mathsf{cmd}]\,\mathsf{tm}$, with
+    \[
+        [c, u]\ \mathsf{ap}(\mathsf{catch}(c), u) = \mathsf{catch}(\{\beta\}\,c(\mathsf{klam}(\{x\}\,\mathsf{throw}(\beta, \mathsf{ap}(x, u))))).
+    \]
+    Up to the second axiom, this is that representation, which Abel gives for the typed calculus next to the third-order one: the first axiom is the equation by which he passes to canonical expressions, those without $\mathsf{klam}$, to which the terms of Parigot's calculus correspond, and the last is his reduction of an applied $\mu$-abstraction. His third reduction, the renaming rule of the calculus, holds for continuation variables only, and is an axiom neither here nor in \cref{ex:lambda-mu}. What the third-order presentation does by hereditary substitution, the second-order one does by an abstraction of continuations and an axiom.
+\end{example}
+
+In the same way, the naming of $[x : \mathsf{i}]\,\mathsf{o}$ in \cref{ex:hol} is a sort of sets with comprehension and membership, that of the type of the continuation $k$ in \cref{ex:handlers} a sort of continuations that are resumed by application, and that of the type of the assumed rule $r$ in \cref{ex:ge-rules} a sort of derivations of $\psi$ from $\varphi$.

@@ -1,7 +1,8 @@
 \chapter{Raw syntax}
 \label{ch:raw-syntax}
+\providecommand{\ord}{\operatorname{ord}}
 
-We begin by observing that a fundamental stratification criterion for type-theoretic constructs is according to their \textit{binding arity}. We preliminarily introduce this notion through a series of examples. A variable of an object language, say $x : \N$, binds nothing, so its binding arity has rank $0$; we may make this explicit by writing $x : [] \; \mathsf{tm}(\N)$, where $\mathsf{tm}(\N)$ is the judgement form of being an element of $\N$. 
+We begin by observing that a fundamental stratification criterion for type-theoretic constructs is according to their \textit{binding arity}. We preliminarily introduce this notion through a series of examples. A variable of an object language, say $x : \N$, binds nothing, so its binding arity has order $0$; we may make this explicit by writing $x : [] \; \mathsf{tm}(\N)$, where $\mathsf{tm}(\N)$ is the judgement form of being an element of $\N$. 
 Next, consider the $\Pi$-formation rule.
 \begin{mathpar}
 \inferrule*{\vdash A \;\texttt{type} \\ x : A \vdash B \;\texttt{type}}{\vdash \Pi A B \;\texttt{type}}
@@ -11,27 +12,27 @@ Here, $A$ and $B$ are meta-variables standing for types. $A$ is formed in the em
     &A : [] \; \mathsf{ty}\\
     &B : [x : \mathsf{tm}(A)] \; \mathsf{ty}
 \end{align*}
-and say that the meta-variable $B$ has a binding arity of rank $1$. Symbols, which make up the the signature of a type theory, have an even richer binding structure. The rule above shows that the symbol $\Pi$ binds two meta-variables, the second of which itself binds a variable whose type is the first. Accordingly, we write
+and say that the meta-variable $B$ has a binding arity of order $1$. Symbols, which make up the the signature of a type theory, have an even richer binding structure. The rule above shows that the symbol $\Pi$ binds two meta-variables, the second of which itself binds a variable whose type is the first. Accordingly, we write
 $$\Pi : [A : \mathsf{ty}, B : [x : \mathsf{tm}(A)] \; \mathsf{ty}] \; \mathsf{ty},$$
-omitting, here and below, the empty brackets of arguments that bind nothing. Since the arguments of $\Pi$ have arities of ranks $0$ and $1$, the binding arity of $\Pi$ has rank $2$.
+omitting, here and below, the empty brackets of arguments that bind nothing. Since the arguments of $\Pi$ have arities of orders $0$ and $1$, the binding arity of $\Pi$ has order $2$.
 
-Finally, arities of rank $3$ and higher arise when the variables bound by a rule bind variables themselves. Consider the elimination rule of $\mathsf{W}$-types, the types of well-founded trees: a tree $\mathsf{sup}(a, f)$ of the type $\mathsf{W} \coloneqq \mathsf{W}(A, B)$ has a label $a : A$ and a subtree $f(y)$ for every $y : B(a)$. For a family of types $C(w)$ over $w : \mathsf{W}$, the induction step of the rule is the premise
+Finally, arities of order $3$ and higher arise when the variables bound by a rule bind variables themselves. Consider the elimination rule of $\mathsf{W}$-types, the types of well-founded trees: a tree $\mathsf{sup}(a, f)$ of the type $\mathsf{W} \coloneqq \mathsf{W}(A, B)$ has a label $a : A$ and a subtree $f(y)$ for every $y : B(a)$. For a family of types $C(w)$ over $w : \mathsf{W}$, the induction step of the rule is the premise
 \begin{align*}
     &a : A,\quad (y : B(a) \vdash f(y) : \mathsf{W}),\quad (y : B(a) \vdash h(y) : C(f(y)))\\
     &\hspace{2cm}\vdash\; d : C(\mathsf{sup}(a, f)),
 \end{align*}
-which assumes the subtrees $f$ and an induction hypothesis $h$ for each of them.\footnote{In the presence of $\Pi$-types, $f$ and $h$ can be replaced by elements of function types; the rule as stated does not need them, cf.~\cite[Rem.~3.2.12]{Uemura2021}.} Neither is an element of a type: each is a variable that itself binds a variable, of rank $1$. So the meta-variable
+which assumes the subtrees $f$ and an induction hypothesis $h$ for each of them.\footnote{In the presence of $\Pi$-types, $f$ and $h$ can be replaced by elements of function types; the rule as stated does not need them, cf.~\cite[Rem.~3.2.12]{Uemura2021}.} Neither is an element of a type: each is a variable that itself binds a variable, of order $1$. So the meta-variable
 \begin{align*}
 d : [&a : \mathsf{tm}(A),\; f : [y : \mathsf{tm}(B(a))] \; \mathsf{tm}(\mathsf{W}),\\
 &h : [y : \mathsf{tm}(B(a))] \; \mathsf{tm}(C(f(y)))] \; \mathsf{tm}(C(\mathsf{sup}(a, f)))
 \end{align*}
-has rank $2$, and the eliminator, a symbol that has $d$ among its arguments, has rank $3$. Nothing prevents us from going further: a quantifier over individuals binds an individual, as $\Pi$ does; a quantifier over properties binds a variable that binds an individual, and has rank $3$; a quantifier over properties of properties has rank $4$; and so on, through the orders of higher-order logic.
+has order $2$, and the eliminator, a symbol that has $d$ among its arguments, has order $3$. Nothing prevents us from going further: a quantifier over individuals binds an individual, as $\Pi$ does; a quantifier over properties binds a variable that binds an individual, and has order $3$; a quantifier over properties of properties has order $4$; and so on, through the orders of higher-order logic.
 
 Each of these levels comes with its own notion of substitution. At the level of the object language, a \emph{substitution} assigns expressions to variables, for instance $x \mapsto \mathsf{succ}(0) + y$, and applying it to an expression $e$ replaces every free occurrence of $x$ in $e$ by $\mathsf{succ}(0) + y$. One level up, the corresponding notion is that of a meta-variable \emph{instantiation}, which assigns to each meta-variable an expression abstracted over the variables that the meta-variable binds. For instance, the meta-variable $B : [x : \mathsf{tm}(\N)] \; \mathsf{ty}$ may be instantiated by $B \mapsto \{x\}\mathsf{Vec}(\mathsf{succ}(x))$, and applying this instantiation to an expression $e$ replaces every occurrence $B(t)$ in $e$, whatever its argument $t$, by $\mathsf{Vec}(\mathsf{succ}(t))$. Note that instantiation is defined in terms of substitution: the occurrence $B(t)$ is replaced by $\mathsf{Vec}(\mathsf{succ}(x))[t/x]$. To recover the same pattern one level further up, at the level of signatures, we must consider \emph{transformations} between type theories\footnote{Transformations of this kind were studied systematically by Petković Komel~\cite[Ch.~8]{PetkovicKomel2021}, under the name \emph{syntactic transformations}.}, which assign to each symbol of one signature an expression over another signature, abstracted over the meta-variables that the symbol binds. For instance, the transformation $\exists A B \mapsto \lVert \Sigma A B \rVert_{-1}$ interprets the existential quantifier as the propositional truncation of a $\Sigma$-type, replacing every occurrence $\exists C D$, whatever its arguments $C$ and $D$, by $\lVert \Sigma C D \rVert_{-1}$. In turn, transformations are defined in terms of instantiations: transforming $\exists C D$ involves instantiating the meta-variables $A$ and $B$ by $C$ and $D$.
 
 Each of these operations satisfies its own \emph{substitution lemma}, stating that performing two of them in succession is the same as performing their composite once. The lemma at each level relies on the lemmas of the levels below, as well as on laws describing how operations of different levels interact: instantiation must commute with substitution, and transformations must commute with both instantiations and substitutions. Hence, proving all of these laws separately, level by level, is tedious and repetitive, and the same repetition reappears in implementations of type theory, which handle the various levels separately.
 
-Our first goal is therefore to develop a raw syntax that accounts uniformly for all of these constructs --- variables, meta-variables, symbols, and those of higher rank --- in such a way that substitution, instantiation and transformation become instances of a single operation, and to prove a single substitution lemma for it, once and for all. This should provide a framework in which theorems about all levels can be proved homogeneously, and which simplifies the implementation of type theories in proof assistants.
+Our first goal is therefore to develop a raw syntax that accounts uniformly for all of these constructs --- variables, meta-variables, symbols, and those of higher order --- in such a way that substitution, instantiation and transformation become instances of a single operation, and to prove a single substitution lemma for it, once and for all. This should provide a framework in which theorems about all levels can be proved homogeneously, and which simplifies the implementation of type theories in proof assistants.
 
 In the rest of this chapter we make these ideas precise. We begin by defining binding arities as a recursive notion, and expressions as an inductive family indexed by a context of arities, with a single constructor that applies a variable of the context to arguments matching its arity. At this stage we consider raw syntax only: an arity records no typing information. This initial set-up is closely analogous to that of the lambda-free logical frameworks of Adams~\cite{Adams2008}. Our main goal is then to show that the functor of expressions carries the structure of a relative monad~\cite{AltenkirchChapmanUustalu2015}, whose Kleisli extension is the action of substitution. Its associativity law is precisely the substitution lemma.
 
@@ -44,9 +45,9 @@ In the rest of this chapter we make these ideas precise. We begin by defining bi
     \]
     whose unit is the empty arity $\emptyar$.
 
-    We define \emph{rank} of an arity by structural recursion:
+    We define \emph{order} of an arity by structural recursion:
     \[
-    \rank(\emptyar) \coloneqq 0,\;\;\;\; \rank([\alpha_1, \ldots, \alpha_n]) \coloneqq \max(\rank(\alpha_1), \ldots, \rank(\alpha_n)) + 1 \quad (n \geq 1).
+    \ord(\emptyar) \coloneqq 0,\;\;\;\; \ord([\alpha_1, \ldots, \alpha_n]) \coloneqq \max(\ord(\alpha_1), \ldots, \ord(\alpha_n)) + 1 \quad (n \geq 1).
     \]
 
     Let $\Gamma = [\gamma_1, \ldots, \gamma_n]$ and $\alpha$ be arities. A \emph{slot} of $\Gamma$ of arity~$\alpha$ is a position $i : \{1, \ldots, n\}$ such that $\gamma_i = \alpha$. We write
@@ -418,7 +419,7 @@ In words, interchange states that substituting $\kappa$ for the slots of $\Lambd
     w_i = t_i[\kappa]_\Phi^{\Psi \concat \delta}[\theta]_{\Phi \concat \Theta}^{\Xi \concat \Psi \concat \delta} = u_i[\theta]_{\Phi \concat \Theta}^{\Xi \concat \Psi \concat \delta}.
     \]
 
-    Finally, the mutual induction is well founded: it proceeds along the lexicographic order on pairs $(n, e)$, where $n$ is the sum of the ranks of the two active blocks and $e$ is the expression.
+    Finally, the mutual induction is well founded: it proceeds along the lexicographic order on pairs $(n, e)$, where $n$ is the sum of the orders of the two active blocks and $e$ is the expression.
 \end{proof}
 
 Part~3 of \cref{relative-monad} now follows at once: for substitutions $\sigma : \Gamma \sub \Delta$ and $\tau : \Delta \sub \Xi$, part~2 of \cref{lem:substitution} with empty $\Phi$, $\Theta$ and $\Xi$ gives
@@ -453,7 +454,7 @@ Let $\mathrm{Ty}$ be the set of simple types over a single base type $\mathsf{o}
 \[
 \llbracket [\alpha_1, \ldots, \alpha_n] \rrbracket \coloneqq \llbracket \alpha_1 \rrbracket \to \cdots \to \llbracket \alpha_n \rrbracket \to \mathsf{o}.
 \]
-which is clearly bijection. Under this map, the rank of an arity is the order of the corresponding type.
+which is clearly bijection. Under this map, the order of an arity is the order of the corresponding type.
 
 Accordingly, an arity $\Gamma = [\gamma_1, \ldots, \gamma_n]$ may be read as a typed context whose variables are the slots of $\Gamma$, the slot $i$ having type $\llbracket \gamma_i \rrbracket$, and renamings are then precisely type-preserving maps between such contexts. This identifies $\bA$ with the category $\mathrm{Fin}{\downarrow}\mathrm{Ty}$ of typed contexts of~\cite[Ex.~2.5]{AltenkirchChapmanUustalu2015}, and $\Set^{\left|\bA\right|}$ with $[\mathrm{Ty}, \Set]$; under these identifications, the slot functor $\_ \ni \_$ is the functor $J_t$, sending a typed context to the type-indexed family of its variables.
 
